@@ -1,6 +1,6 @@
 # API de NeuroAlivio (.NET 8). Contexto de build: la carpeta back/.
 #   docker build -t neuroalivio-api back
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 COPY global.json* Directory.Build.props NeuroAlivio.sln ./
 COPY src/ src/
