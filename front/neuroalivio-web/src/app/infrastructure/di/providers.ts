@@ -1,0 +1,21 @@
+import { Provider } from '@angular/core';
+import {
+  AgendaRepository,
+  AuthPort,
+  CalendarioPort,
+  PacienteRepository,
+  SesionRepository,
+} from '@domain/index';
+import { AuthHttpAdapter } from '../auth/auth-http.adapter';
+import { AgendaHttpRepository } from '../http/agenda-http.repository';
+import { CalendarioHttpAdapter } from '../http/calendario-http.adapter';
+import { PacienteHttpRepository } from '../http/paciente-http.repository';
+import { SesionHttpRepository } from '../http/sesion-http.repository';
+
+export const INFRASTRUCTURE_PROVIDERS: Provider[] = [
+  { provide: PacienteRepository, useClass: PacienteHttpRepository },
+  { provide: SesionRepository, useClass: SesionHttpRepository },
+  { provide: AgendaRepository, useClass: AgendaHttpRepository },
+  { provide: AuthPort, useClass: AuthHttpAdapter },
+  { provide: CalendarioPort, useClass: CalendarioHttpAdapter },
+];

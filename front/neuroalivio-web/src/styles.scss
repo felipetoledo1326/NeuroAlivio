@@ -1,0 +1,58 @@
+@use './styles/tokens';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--na-fondo);
+  color: var(--na-texto);
+  font-family: var(--na-fuente-texto);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--na-fuente-titulo);
+  margin: 0 0 0.5rem;
+  line-height: 1.25;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  min-height: var(--na-control-alto);
+}
+
+:focus-visible {
+  outline: 3px solid var(--na-verde);
+  outline-offset: 2px;
+}
+
+.na-pagina {
+  padding: 24px;
+  max-width: 1100px;
+}
+
+.na-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+
+  input {
+    padding: 0 12px;
+    border: 1px solid var(--na-borde-fuerte);
+    border-radius: var(--na-radio);
+    background: var(--na-superficie);
+  }
+}

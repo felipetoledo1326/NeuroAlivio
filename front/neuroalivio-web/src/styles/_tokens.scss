@@ -1,0 +1,44 @@
+:root {
+  // Marca
+  --na-verde: #0f6b63;
+  --na-verde-oscuro: #0a4f49;
+  --na-verde-claro: #e3f1ef;
+
+  // Superficies y texto
+  --na-fondo: #f4f6f5;
+  --na-superficie: #ffffff;
+  --na-texto: #17211f;
+  --na-texto-sec: #56635f;
+  --na-borde: #e1e6e4;
+  --na-borde-fuerte: #d3dad7;
+
+  // Estados
+  --na-alerta-bg: #fdf0e1;
+  --na-alerta-fg: #8a3b05;
+  --na-error-bg: #feecec;
+  --na-error-fg: #7f1d1d;
+
+  // Programas Vivifrail
+  --na-prog-a-bg: #fbe3ec;
+  --na-prog-a-fg: #8c1f47;
+  --na-prog-b-bg: #fdf3c4;
+  --na-prog-b-fg: #6b5300;
+  --na-prog-c-bg: #eef4cf;
+  --na-prog-c-fg: #4a5410;
+  --na-prog-d-bg: #ddf1fa;
+  --na-prog-d-fg: #0b5672;
+  --na-prog-e-bg: #efe6f5;
+  --na-prog-e-fg: #5b3577;
+
+  // Tipografía
+  --na-fuente-texto: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --na-fuente-titulo: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+
+  // Medidas
+  --na-control-alto: 44px;
+  --na-radio: 10px;
+  --na-radio-lg: 14px;
+  --na-espacio: 16px;
+  --na-menu-ancho: 232px;
+  --na-barra-inferior-alto: 64px;
+}

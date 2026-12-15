@@ -1,0 +1,24 @@
+<div class="shell">
+  <nav class="menu" aria-label="Principal">
+    <div class="marca">NeuroAlivio</div>
+    <ul>
+      @for (item of items(); track item.ruta) {
+        <li>
+          <a [routerLink]="item.ruta" routerLinkActive="activo">
+            <span class="icono" aria-hidden="true">{{ item.icono }}</span>
+            <span>{{ item.etiqueta }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <div class="usuario">
+      @if (usuario(); as u) {
+        <span>{{ u.nombre }}</span>
+      }
+      <button type="button" (click)="salir()">Salir</button>
+    </div>
+  </nav>
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>

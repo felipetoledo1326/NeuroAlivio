@@ -1,0 +1,95 @@
+# NeuroAlivio
+
+Plataforma web/PWA para que una kinesióloga registre pacientes adultos mayores, su evaluación funcional, sesiones del programa de ejercicio Vivifrail, agenda y reportes de avance.
+
+> Este repositorio contiene solo la **infraestructura base** (estructura, configuración y modelo de dominio). Las pantallas y los casos de uso completos vienen después.
+
+```
+NEUROALIVIO/
+├── back/    API .NET 8, arquitectura limpia (Domain ← Application ← Infrastructure ← Api)
+└── front/   Angular 20 + PWA, arquitectura limpia (domain ← application ← infrastructure ← presentation)
+```
+
+## Requisitos
+
+- .NET SDK 8 o superior (el proyecto apunta a `net8.0`; funciona con el SDK 9 y el runtime 8 instalados)
+- SQL Server (LocalDB sirve para desarrollo: `sqllocaldb info`)
+- Node.js ≥ 20.19 y npm
+- Angular CLI 20 (se usa vía `npx ng`; no hace falta instalarlo global)
+
+## Back
+
+### User Secrets (nunca se versionan)
+
+Desde `back/`:
+
+```powershell
+$p = "src/NeuroAlivio.Api"
+dotnet user-secrets set "ConnectionStrings:Default" "Server=(localdb)\MSSQLLocalDB;Database=NeuroAlivio;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true" --project $p
+dotnet user-secrets set "Jwt:Key" "<clave aleatoria de al menos 32 caracteres>" --project $p
+dotnet user-secrets set "Ical:Token" "<token aleatorio de al menos 16 caracteres>" --project $p
+# Administrador inicial (Belén Ignacia Campos Cáceres):
+dotnet user-secrets set "Seed:AdminEmail" "<correo>" --project $p
+dotnet user-secrets set "Seed:AdminPassword" "<contraseña de al menos 10 caracteres>" --project $p
+```
+
+La API no arranca sin `Jwt:Key`. El administrador solo se crea si `Seed:AdminEmail` y `Seed:AdminPassword` existen.
+
+### Base de datos local y migración
+
+```powershell
+cd back
+dotnet tool restore
+dotnet tool run dotnet-ef database update --project src/NeuroAlivio.Infrastructure --startup-project src/NeuroAlivio.Api
+```
+
+La migración inicial (`Persistence/Migrations`) incluye la semilla de umbrales, catálogo de ejercicios del programa B y configuración de la consulta. Los roles y el usuario administrador se crean al arrancar la API en Desarrollo (después de aplicar la migración).
+
+Nueva migración: `dotnet tool run dotnet-ef migrations add <Nombre> --project src/NeuroAlivio.Infrastructure --startup-project src/NeuroAlivio.Api --output-dir Persistence/Migrations`
+
+### Levantar, compilar y probar
+
+```powershell
+cd back
+dotnet build
+dotnet test
+dotnet run --project src/NeuroAlivio.Api --launch-profile http   # http://localhost:5080
+```
+
+- Swagger (solo Desarrollo): <http://localhost:5080/swagger>
+- Health check: <http://localhost:5080/health>
+- `POST /api/auth/login` → JWT. `GET /api/pacientes` (paginado, roles Administrador/Kinesiologo).
+- `GET /api/agenda/ical/{token}` → `.ics` con tipo de cita e iniciales del paciente. Suscribir el calendario del teléfono con `http://<host>/api/agenda/ical/<Ical:Token>`.
+- Logs: consola y `logs/neuroalivio-AAAAMMDD.log`.
+
+## Front
+
+```powershell
+cd front/neuroalivio-web
+npm install
+npx ng serve            # http://localhost:4200, con proxy /api → http://localhost:5080
+npx ng lint             # incluye las reglas de capas (domain ← application ← infrastructure ← presentation)
+npx ng test --watch=false
+npx ng build
+```
+
+### Probar la PWA
+
+El service worker **no corre con `ng serve`**. Hay que compilar y servir estático:
+
+```powershell
+cd front/neuroalivio-web
+npx ng build
+npx http-server dist/neuroalivio-web/browser -p 8080 -c-1
+```
+
+Abrir <http://localhost:8080>, y en DevTools → Application revisar Manifest y Service Workers. En `dist/neuroalivio-web/browser/` deben existir `manifest.webmanifest` y `ngsw.json`. Para que `/api` funcione desde ese servidor estático, la API debe aceptar el origen en `Cors:Origenes` y `environment.apiUrl` debe apuntar a ella.
+
+## Reglas de arquitectura
+
+- Dependencias siempre hacia el dominio. Sin EF Core en Domain ni Application.
+- Sin MediatR ni AutoMapper: servicios de aplicación y mapeo manual.
+- Fichas clínicas con borrado lógico (`EliminadoEn`); se conservan mínimo 15 años.
+- Auditoría `RegistroAcceso` llenada por un interceptor de EF Core.
+- Recepción solo accede a agenda, nunca a datos clínicos.
+- Las reglas `ClasificadorVivifrail`, `CalculoSppb` y `CalculoLogroSesion` están duplicadas en back y front con los mismos casos de prueba; si cambia una, cambiar ambas.

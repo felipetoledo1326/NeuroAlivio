@@ -1,0 +1,32 @@
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.log
+logs/
+TestResults/
+*.dbmdl
+appsettings.*.local.json
+secrets.json
+.env
+
+# --- Node / Angular ---
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+.sass-cache/
+.eslintcache
+
+# --- IDE / OS ---
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
