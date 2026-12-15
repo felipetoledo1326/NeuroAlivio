@@ -8,3 +8,4 @@ export * from './cita';
 export * from './umbral-alerta';
 export * from './catalogo-ejercicio';
 export * from './usuario';
+export * from './panel';

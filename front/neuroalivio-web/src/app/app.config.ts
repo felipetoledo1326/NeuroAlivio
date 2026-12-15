@@ -1,6 +1,9 @@
+import { registerLocaleData } from '@angular/common';
+import localeEsCl from '@angular/common/locales/es-CL';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
+  LOCALE_ID,
   inject,
   isDevMode,
   provideAppInitializer,
@@ -14,8 +17,11 @@ import { INFRASTRUCTURE_PROVIDERS } from '@infrastructure/di/providers';
 import { SincronizadorSesiones } from '@infrastructure/offline/sincronizador-sesiones';
 import { routes } from './app.routes';
 
+registerLocaleData(localeEsCl);
+
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: LOCALE_ID, useValue: 'es-CL' },
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes, withComponentInputBinding()),
