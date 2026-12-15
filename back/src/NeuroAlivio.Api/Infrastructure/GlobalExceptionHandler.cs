@@ -27,7 +27,8 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> log) 
         }
         problema.Instance = ctx.Request.Path;
         ctx.Response.StatusCode = problema.Status!.Value;
-        await ctx.Response.WriteAsJsonAsync(problema, ct);
+        // Tipo en tiempo de ejecución: con ProblemDetails estático se perdería la propiedad Errors de ValidationProblemDetails.
+        await ctx.Response.WriteAsJsonAsync(problema, problema.GetType(), cancellationToken: ct);
         return true;
     }
 }

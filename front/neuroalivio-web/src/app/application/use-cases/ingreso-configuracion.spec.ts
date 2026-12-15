@@ -45,6 +45,11 @@ describe('RegistrarIngreso', () => {
     await expectAsync(caso.ejecutar(nuevo({ rut: '7.775.559-K' }))).toBeRejectedWithError(ErrorValidacion);
     expect(llamadas.length).toBe(0);
   });
+  it('exige fecha de nacimiento válida y datos obligatorios', async () => {
+    await expectAsync(caso.ejecutar(nuevo({ fechaNacimiento: '' }))).toBeRejectedWithError(ErrorValidacion);
+    await expectAsync(caso.ejecutar(nuevo({ nombreCompleto: ' ' }))).toBeRejectedWithError(ErrorValidacion);
+    expect(llamadas.length).toBe(0);
+  });
   it('exige consentimiento', async () => {
     await expectAsync(caso.ejecutar(nuevo({ consentimiento: false }))).toBeRejectedWithError(ErrorValidacion);
   });
