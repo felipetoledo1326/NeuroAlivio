@@ -11,3 +11,4 @@ export * from './obtener-ficha.use-case';
 export * from './preparar-sesion.use-case';
 export * from './obtener-agenda-semana.use-case';
 export * from './obtener-reportes.use-case';
+export * from './configuracion.use-case';

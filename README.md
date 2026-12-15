@@ -87,6 +87,18 @@ npx ng test --watch=false
 npx ng build
 ```
 
+### Pantallas
+
+| Ruta | Pantalla | Acceso |
+|---|---|---|
+| `/login` | Inicio de sesión | público |
+| `/panel` | Panel (resumen, agenda de hoy, alertas, pacientes en programa) | Administrador, Kinesiólogo |
+| `/pacientes`, `/pacientes/nuevo`, `/pacientes/:id` | Lista, ingreso (con vista previa SPPB/programa) y ficha | Administrador, Kinesiólogo |
+| `/sesiones?paciente=:id` | Registrar sesión (dosificación sugerida, banderas rojas, cola offline) | Administrador, Kinesiólogo |
+| `/agenda` | Agenda semanal, nueva cita, confirmación, URL iCal personal | todos los roles |
+| `/reportes` | Cohorte y reporte por paciente | Administrador, Kinesiólogo |
+| `/configuracion` | Configuración y umbrales (edita solo Administrador) | Administrador, Kinesiólogo (lectura) |
+
 ### Probar la PWA
 
 El service worker **no corre con `ng serve`**. Hay que compilar y servir estático:

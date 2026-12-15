@@ -12,3 +12,4 @@ export * from './panel';
 export * from './ingreso';
 export * from './ficha';
 export * from './reporte';
+export * from './configuracion';
