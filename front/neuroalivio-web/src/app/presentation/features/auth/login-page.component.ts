@@ -10,6 +10,7 @@ import { ButtonComponent } from '../../shared/button.component';
   imports: [ButtonComponent],
   template: `
     <section class="login">
+      <img class="logo" src="logo.svg" alt="" width="64" height="64" />
       <h1>NeuroAlivio</h1>
 
       @if (motivo(); as m) { <p class="aviso" role="status">{{ m }}</p> }
@@ -70,6 +71,7 @@ import { ButtonComponent } from '../../shared/button.component';
   styles: `
     .login { max-width: 400px; margin: 10vh auto; padding: 24px; background: var(--na-superficie);
       border: 1px solid var(--na-borde); border-radius: var(--na-radio-lg); }
+    .logo { display: block; margin: 0 auto 8px; border-radius: 16px; }
     h1 { color: var(--na-verde); }
     .error { background: var(--na-error-bg); color: var(--na-error-fg); padding: 8px 12px; border-radius: var(--na-radio); }
     .aviso { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 8px 12px; border-radius: var(--na-radio); }

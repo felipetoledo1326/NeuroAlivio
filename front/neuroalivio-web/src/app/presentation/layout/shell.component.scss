@@ -26,14 +26,7 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #0f6b63;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--na-fuente-titulo);
-  font-weight: 700;
-  font-size: 18px;
+  flex: none;
 }
 .marca-txt {
   display: flex;

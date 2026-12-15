@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="NeuroAlivio">
+  <rect width="512" height="512" rx="112" fill="#0F6B63"/>
+  <path d="M156 366V150L356 366V150" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="156" cy="150" r="38" fill="#FFFFFF"/>
+  <circle cx="156" cy="366" r="38" fill="#E3F1EF"/>
+  <circle cx="356" cy="366" r="38" fill="#FFFFFF"/>
+  <circle cx="356" cy="150" r="38" fill="#FDF3C4"/>
+</svg>
