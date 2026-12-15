@@ -34,7 +34,8 @@ public static class DependencyInjection
                 o.User.RequireUniqueEmail = true;
             })
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<NeuroAlivioDbContext>();
+            .AddEntityFrameworkStores<NeuroAlivioDbContext>()
+            .AddTokenProvider<AuthenticatorTokenProvider<ApplicationUser>>(TokenOptions.DefaultAuthenticatorProvider);   // TOTP para la verificación en dos pasos
 
         services.Configure<Identity.JwtOptions>(config.GetSection(Identity.JwtOptions.Seccion));
         services.AddScoped<IAuthService, AuthService>();
@@ -44,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<ICitaRepository, CitaRepository>();
         services.AddScoped<IUmbralAlertaRepository, UmbralAlertaRepository>();
         services.AddScoped<IAgendaIcalService, AgendaIcalService>();
+
+        services.Configure<Respaldo.RespaldoOptions>(config.GetSection(Respaldo.RespaldoOptions.Seccion));
+        services.AddHostedService<Respaldo.RespaldoHostedService>();
         services.AddScoped<IIcalTokenService, IcalTokenService>();
         services.AddScoped<IPlanTratamientoRepository, PlanTratamientoRepository>();
         services.AddScoped<ICatalogoEjercicioRepository, CatalogoEjercicioRepository>();

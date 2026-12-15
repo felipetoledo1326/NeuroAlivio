@@ -36,6 +36,33 @@ public class IngresoTests
     }
 
     [Fact]
+    public async Task Programa_deshabilitado_en_configuracion_rechaza_el_ingreso()
+    {
+        var m = new Mundo(); m.Config.ProgramasHabilitados.Remove(ProgramaVivifrail.B);
+        var ex = await Assert.ThrowsAsync<ValidacionException>(() => Servicio(m).RegistrarAsync(Dto()));   // clasifica B
+        Assert.Contains("no está habilitado", ex.Errores["programa"].Single());
+        Assert.Empty(m.Pacientes);
+    }
+
+    [Fact]
+    public async Task Isometricos_deshabilitados_rechazan_ese_bloque_pero_no_Ninguno()
+    {
+        var m = new Mundo(); m.Config.IsometricosHabilitados = false;
+        await Assert.ThrowsAsync<ValidacionException>(() => Servicio(m).RegistrarAsync(Dto(bloque: "Isometricos")));
+        await Servicio(m).RegistrarAsync(Dto(bloque: "Ninguno"));
+        Assert.Single(m.Pacientes);
+    }
+
+    [Fact]
+    public async Task Componente_E_deshabilitado_no_se_agrega_al_plan()
+    {
+        var m = new Mundo(); m.Config.ComponenteEHabilitado = false;
+        var r = await Servicio(m).RegistrarAsync(Dto());   // sin la config sería B + E
+        Assert.False(r.ComponenteE);
+        Assert.False(m.Pacientes[0].Planes.Single().ComponenteE);
+    }
+
+    [Fact]
     public async Task C2_si_camina_30_minutos_o_mas()
     {
         var m = new Mundo();

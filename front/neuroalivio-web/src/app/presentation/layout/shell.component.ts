@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { AuthStore } from '@application/state';
+import { AuthStore, ConfiguracionStore } from '@application/state';
+import { InactividadService } from './inactividad.service';
 import { Rol } from '@domain/enums';
 
 interface ItemMenu {
@@ -25,9 +26,11 @@ const ITEMS: ItemMenu[] = [
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })
-export class ShellComponent {
+export class ShellComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthStore);
   private readonly router = inject(Router);
+  private readonly configuracion = inject(ConfiguracionStore);
+  private readonly inactividad = inject(InactividadService);
 
   protected readonly usuario = this.auth.usuario;
   protected readonly items = computed(() => {
@@ -35,7 +38,25 @@ export class ShellComponent {
     return ITEMS.filter((i) => !(esRecepcion && i.soloClinico));
   });
 
+  ngOnInit(): void {
+    // La configuración (visible para todos los roles) trae el plazo de cierre por inactividad.
+    void this.configuracion.cargar().then(() => {
+      const min = this.configuracion.config()?.cierreInactividadMin;
+      if (min) this.inactividad.iniciar(min, () => this.cerrarPorInactividad());
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.inactividad.detener();
+  }
+
+  private cerrarPorInactividad(): void {
+    this.auth.logout();
+    void this.router.navigateByUrl('/login?inactividad=1');
+  }
+
   protected salir(): void {
+    this.inactividad.detener();
     this.auth.logout();
     void this.router.navigateByUrl('/login');
   }

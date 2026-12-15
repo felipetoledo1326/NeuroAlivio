@@ -39,7 +39,7 @@ const SECCIONES: Seccion[] = [
       { k: 'duracionSesionSupervisadaMin', t: 'Sesión supervisada (min)', tipo: 'numero' },
       { k: 'duracionReevaluacionMin', t: 'Reevaluación (min)', tipo: 'numero' },
       { k: 'duracionEvaluacionIngresoMin', t: 'Evaluación de ingreso (min)', tipo: 'numero' },
-      { k: 'tiempoEntrePacientesMin', t: 'Tiempo entre pacientes (min)', tipo: 'numero' },
+      { k: 'tiempoEntrePacientesMin', t: 'Tiempo entre pacientes (min) (aún sin efecto)', tipo: 'numero' },
       { k: 'sesionesPorSemanaPorDefecto', t: 'Sesiones por semana (por defecto)', tipo: 'numero' },
     ],
   },
@@ -63,24 +63,24 @@ const SECCIONES: Seccion[] = [
       },
       { k: 'componenteEHabilitado', t: 'Componente E (riesgo de caídas)', tipo: 'bool' },
       { k: 'isometricosHabilitados', t: 'Isométricos (tendinopatía)', tipo: 'bool' },
-      { k: 'atencionDomicilio', t: 'Atención a domicilio', tipo: 'bool' },
+      { k: 'atencionDomicilio', t: 'Atención a domicilio (aún sin efecto)', tipo: 'bool' },
     ],
   },
   {
     titulo: 'Notificaciones',
     campos: [
-      { k: 'recordatorioPaciente', t: 'Recordatorio al paciente', tipo: 'bool' },
-      { k: 'copiarRecordatorioCuidador', t: 'Copiar recordatorio al cuidador', tipo: 'bool' },
-      { k: 'alertaBanderaRoja', t: 'Alerta por bandera roja', tipo: 'bool' },
-      { k: 'avisoAdherenciaBajaMeta', t: 'Aviso de adherencia bajo la meta', tipo: 'bool' },
-      { k: 'resumenSemanal', t: 'Resumen semanal', tipo: 'bool' },
-      { k: 'reporteMensualMedico', t: 'Reporte mensual al médico', tipo: 'bool' },
+      { k: 'recordatorioPaciente', t: 'Recordatorio al paciente (aún sin efecto)', tipo: 'bool' },
+      { k: 'copiarRecordatorioCuidador', t: 'Copiar recordatorio al cuidador (aún sin efecto)', tipo: 'bool' },
+      { k: 'alertaBanderaRoja', t: 'Alerta por bandera roja (aún sin efecto)', tipo: 'bool' },
+      { k: 'avisoAdherenciaBajaMeta', t: 'Aviso de adherencia bajo la meta (aún sin efecto)', tipo: 'bool' },
+      { k: 'resumenSemanal', t: 'Resumen semanal (aún sin efecto)', tipo: 'bool' },
+      { k: 'reporteMensualMedico', t: 'Reporte mensual al médico (aún sin efecto)', tipo: 'bool' },
     ],
   },
   {
     titulo: 'App y calendario',
     campos: [
-      { k: 'notificacionesPush', t: 'Notificaciones push', tipo: 'bool' },
+      { k: 'notificacionesPush', t: 'Notificaciones push (aún sin efecto)', tipo: 'bool' },
       { k: 'trabajoSinConexion', t: 'Trabajo sin conexión', tipo: 'bool' },
       { k: 'sincronizarCalendario', t: 'Sincronizar calendario', tipo: 'bool' },
       {
@@ -117,6 +117,7 @@ const SECCIONES: Seccion[] = [
   template: `
     <section class="na-pagina">
       <h1>Configuración</h1>
+      <p class="sec">Los ajustes marcados «aún sin efecto» se guardan, pero todavía no los aplica el sistema (requieren un canal de envío de mensajes u otra integración).</p>
       @if (!puedeEditar()) { <p class="sec">Solo el administrador puede modificar la configuración.</p> }
       @if (store.cargando()) { <p>Cargando…</p> }
       @if (store.errores().length) {

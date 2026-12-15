@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Sesion, SesionPreparacion } from '@domain/index';
+import { ConfiguracionStore } from './configuracion.store';
 import { PrepararSesion } from '../use-cases/preparar-sesion.use-case';
 import { RegistrarSesion } from '../use-cases/registrar-sesion.use-case';
 
@@ -7,6 +8,7 @@ import { RegistrarSesion } from '../use-cases/registrar-sesion.use-case';
 export class SesionStore {
   private readonly registrarSesion = inject(RegistrarSesion);
   private readonly prepararSesion = inject(PrepararSesion);
+  private readonly configuracion = inject(ConfiguracionStore);
 
   private readonly _guardando = signal(false);
   private readonly _enCola = signal(false);
@@ -42,13 +44,21 @@ export class SesionStore {
   async registrar(sesion: Sesion): Promise<boolean> {
     this._guardando.set(true);
     this._error.set(null);
+    const permitirCola = this.configuracion.config()?.trabajoSinConexion ?? true;
     try {
-      const r = await this.registrarSesion.ejecutar(sesion);
+      // Sin configuración cargada se conserva el comportamiento offline por defecto.
+      const r = await this.registrarSesion.ejecutar(sesion, permitirCola);
       this._enCola.set(r.enCola);
       this._guardada.set(true);
       return true;
     } catch (e) {
-      this._error.set(e instanceof Error ? e.message : 'No se pudo registrar la sesión.');
+      this._error.set(
+        e instanceof Error
+          ? e.message
+          : permitirCola
+            ? 'No se pudo registrar la sesión.'
+            : 'No se pudo registrar la sesión. Revisa tu conexión: el trabajo sin conexión está desactivado en la configuración.',
+      );
       return false;
     } finally {
       this._guardando.set(false);

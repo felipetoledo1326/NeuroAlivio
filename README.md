@@ -99,6 +99,23 @@ npx ng build
 | `/reportes` | Cohorte y reporte por paciente | Administrador, Kinesiólogo |
 | `/configuracion` | Configuración y umbrales (edita solo Administrador) | Administrador, Kinesiólogo (lectura) |
 
+### Configuración: qué aplica el sistema
+
+| Ajuste | Efecto |
+|---|---|
+| Programas habilitados · Componente E · Isométricos | El ingreso rechaza un programa o bloque deshabilitado; sin Componente E el plan no lo incluye. |
+| Duración del ciclo · Plan de reevaluación · Acción ante baja adherencia | Plan nuevo, alertas del panel y textos de la alerta de adherencia. |
+| Sesiones por semana y duraciones de cita | Valores por defecto de Nuevo paciente y Agenda. |
+| Privacidad en el calendario · Sincronizar calendario | Contenido del feed iCal: tipo e iniciales, solo «Atención» o nombre completo; vacío si la sincronización está apagada. |
+| **Verificación en dos pasos** | TOTP (app autenticadora) para **todos** los usuarios. Con el ajuste activo, quien no la tenga configurada debe activarla al ingresar (QR + 8 códigos de recuperación de un solo uso); los códigos erróneos cuentan para el bloqueo de cuenta (5 intentos). |
+| Cierre por inactividad | El front cierra la sesión tras N minutos sin actividad. Además, un 401 en medio de la sesión vuelve al login. |
+| Trabajo sin conexión | Apagado: las sesiones no se encolan sin red, se informa el error. |
+| Respaldo | Servicio en segundo plano: ejecuta `BACKUP DATABASE` diario (un respaldo por día de Santiago) o semanal. Requiere `Respaldo:Carpeta` (carpeta accesible al servicio de SQL Server; sin ella queda desactivado) y opcionalmente `Respaldo:Comprimir` (no disponible en Express/LocalDB) y `Respaldo:RevisarCadaMinutos`. No borra respaldos antiguos. |
+| Conservación de fichas | Mínimo 15 años (validado). |
+| Recordatorios, avisos, resumen semanal, reporte al médico, push, tiempo entre pacientes, atención a domicilio | Se guardan, **aún sin efecto**: requieren un canal de envío (WhatsApp/correo) u otra integración. |
+
+> Con la verificación en dos pasos activa, la pérdida del teléfono y de los códigos de recuperación solo se resuelve con acceso a la base de datos (desactivar `TwoFactorEnabled` del usuario).
+
 ### Probar la PWA
 
 El service worker **no corre con `ng serve`**. Hay que compilar y servir estático:

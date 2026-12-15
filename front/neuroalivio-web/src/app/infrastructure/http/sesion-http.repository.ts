@@ -11,14 +11,14 @@ export class SesionHttpRepository extends SesionRepository {
   private readonly http = inject(HttpClient);
   private readonly cola = inject(ColaSesiones);
 
-  async registrar(sesion: Sesion): Promise<{ enCola: boolean }> {
+  async registrar(sesion: Sesion, permitirCola: boolean): Promise<{ enCola: boolean }> {
     const dto = sesionADto(sesion);
     try {
       await firstValueFrom(this.http.post(apiUrl('/sesiones'), dto));
       return { enCola: false };
     } catch (e) {
       // status 0 = sin red; cualquier otro error HTTP es un rechazo real del servidor.
-      if (e instanceof HttpErrorResponse && e.status === 0) {
+      if (permitirCola && e instanceof HttpErrorResponse && e.status === 0) {
         this.cola.encolar(dto);
         return { enCola: true };
       }

@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { IngresoStore } from '@application/state';
+import { ConfiguracionStore, IngresoStore } from '@application/state';
 import {
   AyudaTecnica,
   BloqueAdicional,
@@ -114,7 +114,10 @@ const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.
             <p class="vista" aria-live="polite">
               @if (vista(); as v) {
                 SPPB <strong>{{ v.sppb }}/12</strong> · Programa sugerido
-                <app-programa-badge [programa]="v.programa" [componenteE]="v.componenteE" />
+                <app-programa-badge [programa]="v.programa" [componenteE]="v.componenteE && componenteEActivo()" />
+                @if (!programaHabilitado(v.programa)) {
+                  <span class="alerta" role="alert">El programa {{ v.programa }} no está habilitado en la configuración: no se podrá registrar.</span>
+                }
               } @else {
                 <span class="sec">Completa los componentes para ver el programa sugerido.</span>
               }
@@ -128,7 +131,7 @@ const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.
               <label class="na-campo">Bloque adicional
                 <select formControlName="bloqueAdicional">
                   <option value="Ninguno">Ninguno</option>
-                  <option value="Isometricos">Isométricos (tendinopatía)</option>
+                  <option value="Isometricos" [disabled]="config.config()?.isometricosHabilitados === false">Isométricos (tendinopatía){{ config.config()?.isometricosHabilitados === false ? ' — deshabilitado' : '' }}</option>
                   <option value="Otro">Otro</option>
                 </select>
               </label>
@@ -166,11 +169,13 @@ const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.
     .sec { color: var(--na-texto-sec); }
     .error { background: var(--na-error-bg); color: var(--na-error-fg); padding: 8px 12px 8px 28px; border-radius: var(--na-radio); }
     .aviso { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 8px 12px; border-radius: var(--na-radio); }
+    .alerta { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 4px 12px; border-radius: var(--na-radio); }
     .acciones { margin-top: 12px; }
   `,
 })
 export class PacienteNuevoPageComponent implements OnInit {
   protected readonly store = inject(IngresoStore);
+  protected readonly config = inject(ConfiguracionStore);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly sexos = Object.values(Sexo);
@@ -234,8 +239,25 @@ export class PacienteNuevoPageComponent implements OnInit {
     }
   });
 
+  constructor() {
+    // Valor por defecto de la configuración; el layout la carga, así que puede llegar después de abrir la página.
+    effect(() => {
+      const n = this.config.config()?.sesionesPorSemanaPorDefecto;
+      if (n) untracked(() => this.form.controls.plan.controls.sesionesPorSemana.setValue(n));
+    });
+  }
+
   ngOnInit(): void {
     this.store.reiniciar();
+  }
+
+  protected programaHabilitado(p: ProgramaVivifrail): boolean {
+    const h = this.config.config()?.programasHabilitados;
+    return !h || h.includes(p);
+  }
+
+  protected componenteEActivo(): boolean {
+    return this.config.config()?.componenteEHabilitado !== false;
   }
 
   protected programaDe(p: string): ProgramaVivifrail {

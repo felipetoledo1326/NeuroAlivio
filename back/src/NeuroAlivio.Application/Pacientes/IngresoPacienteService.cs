@@ -64,14 +64,21 @@ public sealed class IngresoPacienteService(
         var clasificacion = ClasificadorVivifrail.Clasificar(funcional.SppbTotal, paciente.Antecedente.MinutosCaminaSinAyuda, funcional.CriteriosRiesgo);
 
         Guid? planId = null;
+        var componenteE = clasificacion.ComponenteE;
         string? motivo = null;
         if (paciente.Estado == EstadoPaciente.EnEspera)
             motivo = "La evaluación médica previa tiene contraindicaciones: el paciente queda en espera hasta contar con autorización médica.";
         else
         {
+            // Lo que la consulta tiene habilitado (Configuración) condiciona el plan.
+            if (!cfg.ProgramasHabilitados.Contains(clasificacion.Programa))
+                throw Extensiones.Error("programa", $"El programa {clasificacion.Programa} no está habilitado en la configuración de la consulta.");
+            if (dto.Plan.BloqueAdicional == "Isometricos" && !cfg.IsometricosHabilitados)
+                throw Extensiones.Error("plan.bloqueAdicional", "Los ejercicios isométricos no están habilitados en la configuración de la consulta.");
+            componenteE = clasificacion.ComponenteE && cfg.ComponenteEHabilitado;
             var plan = new PlanTratamiento
             {
-                Programa = clasificacion.Programa, ComponenteE = clasificacion.ComponenteE,
+                Programa = clasificacion.Programa, ComponenteE = componenteE,
                 DuracionCicloSemanas = cfg.DuracionCicloSemanas, SesionesSupervisadasPorSemana = dto.Plan.SesionesPorSemana,
                 SemanaActual = 1, FechaInicio = dto.Plan.FechaInicio,
                 BloqueIsometricosTendinopatia = dto.Plan.BloqueAdicional == "Isometricos",
@@ -86,6 +93,6 @@ public sealed class IngresoPacienteService(
         await pacientes.AgregarAsync(paciente, ct);
         await uow.GuardarCambiosAsync(ct);
         return new IngresoResultadoDto(paciente.Id, planId, paciente.Estado.ToString(), funcional.SppbTotal,
-            clasificacion.Programa.ToString(), clasificacion.ComponenteE, motivo);
+            clasificacion.Programa.ToString(), componenteE, motivo);
     }
 }

@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, effect, inject, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AgendaStore, AuthStore } from '@application/state';
+import { AgendaStore, AuthStore, ConfiguracionStore } from '@application/state';
 import { Cita, EstadoConfirmacion, Rol, TipoCita } from '@domain/index';
 import { ButtonComponent } from '../../shared/button.component';
 import { CardComponent } from '../../shared/card.component';
@@ -68,7 +68,7 @@ const TEXTO_TIPO = Object.fromEntries(TIPOS.map((t) => [t.valor, t.texto]));
           <form [formGroup]="form" (ngSubmit)="crear()">
             <div class="rejilla">
               <label class="na-campo">Tipo
-                <select formControlName="tipo">
+                <select formControlName="tipo" (change)="ajustarDuracion()">
                   @for (t of tipos; track t.valor) { <option [value]="t.valor">{{ t.texto }}</option> }
                 </select>
               </label>
@@ -133,6 +133,7 @@ const TEXTO_TIPO = Object.fromEntries(TIPOS.map((t) => [t.valor, t.texto]));
 export class AgendaPageComponent implements OnInit {
   protected readonly store = inject(AgendaStore);
   private readonly auth = inject(AuthStore);
+  private readonly config = inject(ConfiguracionStore);
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly hoy = new Date();
@@ -154,6 +155,13 @@ export class AgendaPageComponent implements OnInit {
     cuidador: false,
   });
 
+  constructor() {
+    // La configuración se carga en el layout: al llegar, se aplica la duración por defecto del tipo elegido.
+    effect(() => {
+      if (this.config.config()) untracked(() => this.ajustarDuracion());
+    });
+  }
+
   protected esClinico(): boolean {
     const r = this.auth.usuario()?.rol;
     return r === Rol.Administrador || r === Rol.Kinesiologo;
@@ -166,6 +174,20 @@ export class AgendaPageComponent implements OnInit {
   ngOnInit(): void {
     void this.store.cargarSemana();
     void this.store.cargarPacientes();
+    this.ajustarDuracion();
+  }
+
+  /** Duración por defecto del tipo de cita elegido, según Configuración → Agenda. */
+  protected ajustarDuracion(): void {
+    const c = this.config.config();
+    if (!c) return;
+    const d: Record<string, number> = {
+      [TipoCita.SesionSupervisada]: c.duracionSesionSupervisadaMin,
+      [TipoCita.Reevaluacion]: c.duracionReevaluacionMin,
+      [TipoCita.EvaluacionIngreso]: c.duracionEvaluacionIngresoMin,
+    };
+    const min = d[this.form.controls.tipo.value];
+    if (min) this.form.controls.duracion.setValue(min);
   }
 
   protected cambiar(id: string, estado: string): void {
