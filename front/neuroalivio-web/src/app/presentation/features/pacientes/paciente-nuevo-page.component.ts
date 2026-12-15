@@ -202,7 +202,7 @@ export class PacienteNuevoPageComponent implements OnInit {
       evaBasal: '' as string | number, evaZona: '', demencia: false,
     }),
     plan: this.fb.group({
-      fechaInicio: new Date().toISOString().slice(0, 10), sesionesPorSemana: 2,
+      fechaInicio: new Date().toLocaleDateString('sv-SE'), sesionesPorSemana: 2,
       bloqueAdicional: 'Ninguno' as BloqueAdicional, bloqueAdicionalDescripcion: '', objetivos: '',
     }),
     consentimiento: false,

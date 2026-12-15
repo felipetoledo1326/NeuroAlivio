@@ -9,3 +9,4 @@ export * from './obtener-panel.use-case';
 export * from './registrar-ingreso.use-case';
 export * from './obtener-ficha.use-case';
 export * from './preparar-sesion.use-case';
+export * from './obtener-agenda-semana.use-case';

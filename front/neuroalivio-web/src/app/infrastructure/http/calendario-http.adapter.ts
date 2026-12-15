@@ -12,4 +12,11 @@ export class CalendarioHttpAdapter extends CalendarioPort {
     const r = await firstValueFrom(this.http.get<{ url: string }>(apiUrl('/agenda/ical-token')));
     return r.url;
   }
+
+  async rotarUrl(): Promise<string> {
+    const r = await firstValueFrom(
+      this.http.post<{ url: string }>(apiUrl('/agenda/ical-token/rotar'), {}),
+    );
+    return r.url;
+  }
 }
