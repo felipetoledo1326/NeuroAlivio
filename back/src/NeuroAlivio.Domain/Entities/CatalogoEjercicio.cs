@@ -10,4 +10,8 @@ public class CatalogoEjercicio : EntidadBase
     public int? PaginaReferenciaVivifrail { get; set; }
     public List<ProgramaVivifrail> ProgramasAplica { get; set; } = new();
     public string? DescripcionEjecucion { get; set; }
+    /// <summary>Dosis cuando la dosificación de la semana es Mantener.</summary>
+    public string? DosisMantener { get; set; }
+    /// <summary>Dosis cuando la dosificación de la semana es Avanzar.</summary>
+    public string? DosisAvanzar { get; set; }
 }

@@ -93,6 +93,8 @@ public class CatalogoEjercicioConfig : IEntityTypeConfiguration<CatalogoEjercici
         b.ToTable("CatalogoEjercicios");
         b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
         b.Property(x => x.DescripcionEjecucion).HasMaxLength(2000);
+        b.Property(x => x.DosisMantener).HasMaxLength(100);
+        b.Property(x => x.DosisAvanzar).HasMaxLength(100);
         b.Property(x => x.ProgramasAplica).ComoCsv();
         b.HasData(CatalogoSemilla.ProgramaB());
     }
@@ -201,32 +203,4 @@ internal static class SemillaIds
     public static readonly DateTimeOffset Fecha = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
     public static readonly Guid Configuracion = Guid(0xC000);
     public static Guid Guid(int n) => new($"00000000-0000-0000-0000-{n:X12}");
-}
-
-internal static class CatalogoSemilla
-{
-    // Descripciones de ejecución genéricas; la página de referencia Vivifrail queda pendiente de completar contra la guía oficial.
-    public static object[] ProgramaB()
-    {
-        object E(int n, string nombre, BloqueEjercicio bloque, string desc) => new
-        {
-            Id = SemillaIds.Guid(0xE000 + n), Nombre = nombre, Bloque = bloque,
-            ProgramasAplica = new List<ProgramaVivifrail> { ProgramaVivifrail.B },
-            DescripcionEjecucion = desc, CreadoEn = SemillaIds.Fecha
-        };
-        return
-        [
-            E(1, "Sentarse y levantarse de la silla", BloqueEjercicio.Fuerza, "Desde sentado, ponerse de pie y volver a sentar con control; usar brazos solo si es necesario."),
-            E(2, "Elevación de talones", BloqueEjercicio.Fuerza, "De pie con apoyo, elevar talones y bajar lento."),
-            E(3, "Extensión de rodilla sentado", BloqueEjercicio.Fuerza, "Sentado, extender una rodilla hasta la horizontal y bajar lento; alternar piernas."),
-            E(4, "Remo con banda elástica", BloqueEjercicio.Fuerza, "Sentado, tirar de la banda hacia el abdomen juntando escápulas."),
-            E(5, "Caminata progresiva con apoyo", BloqueEjercicio.Cardiovascular, "Caminar a ritmo cómodo con ayuda técnica si corresponde, aumentando minutos progresivamente."),
-            E(6, "Marcha estacionaria", BloqueEjercicio.Cardiovascular, "Elevar rodillas alternando, de pie con apoyo o sentado."),
-            E(7, "Apoyo semitándem", BloqueEjercicio.Equilibrio, "De pie con apoyo cercano, un pie levemente adelantado; mantener la posición."),
-            E(8, "Transferencia lateral de peso", BloqueEjercicio.Equilibrio, "Pies separados, trasladar el peso de una pierna a la otra con control."),
-            E(9, "Estiramiento de isquiotibiales", BloqueEjercicio.Flexibilidad, "Sentado al borde, pierna extendida y talón apoyado; inclinar tronco hasta sentir tensión."),
-            E(10, "Estiramiento de pectorales", BloqueEjercicio.Flexibilidad, "Manos tras la cabeza o en marco de puerta; abrir codos hacia atrás."),
-            E(11, "Estiramiento de cuádriceps", BloqueEjercicio.Flexibilidad, "De pie con apoyo, llevar talón al glúteo; mantener."),
-        ];
-    }
 }

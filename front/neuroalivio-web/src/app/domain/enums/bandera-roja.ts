@@ -1,9 +1,10 @@
 export enum BanderaRoja {
   DolorToracico = 'DolorToracico',
-  Mareo = 'Mareo',
-  Sincope = 'Sincope',
   Disnea = 'Disnea',
+  Palpitaciones = 'Palpitaciones',
+  Mareo = 'Mareo',
+  PalidezSudoracion = 'PalidezSudoracion',
+  Nauseas = 'Nauseas',
+  DolorPatelar = 'DolorPatelar',
   PresionAlta = 'PresionAlta',
-  CaidaReciente = 'CaidaReciente',
-  DolorArticular = 'DolorArticular',
 }

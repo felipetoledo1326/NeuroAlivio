@@ -232,6 +232,14 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<string>("DosisAvanzar")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DosisMantener")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<DateTimeOffset?>("ModificadoEn")
                         .HasColumnType("datetimeoffset");
 
@@ -259,19 +267,23 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e001"),
-                            Bloque = "Fuerza",
+                            Bloque = "Isometrico",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Desde sentado, ponerse de pie y volver a sentar con control; usar brazos solo si es necesario.",
-                            Nombre = "Sentarse y levantarse de la silla",
+                            DescripcionEjecucion = "Sentada. Rodilla en semiflexión sin bloquear, contra gravedad o resistencia suave.",
+                            DosisAvanzar = "4 × 30–45 s",
+                            DosisMantener = "3–4 × 30 s",
+                            Nombre = "Extensión isométrica de rodilla (~60°)",
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e002"),
-                            Bloque = "Fuerza",
+                            Bloque = "Isometrico",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "De pie con apoyo, elevar talones y bajar lento.",
-                            Nombre = "Elevación de talones",
+                            DescripcionEjecucion = "De pie con apoyo. Espalda en pared o manos en respaldo; rodillas alineadas con los pies.",
+                            DosisAvanzar = "3 × 20–30 s",
+                            DosisMantener = "2–3 × 20 s",
+                            Nombre = "Mini-sentadilla isométrica asistida (30°–45°)",
                             ProgramasAplica = "B"
                         },
                         new
@@ -279,8 +291,11 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                             Id = new Guid("00000000-0000-0000-0000-00000000e003"),
                             Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Sentado, extender una rodilla hasta la horizontal y bajar lento; alternar piernas.",
-                            Nombre = "Extensión de rodilla sentado",
+                            DescripcionEjecucion = "Sentada, mancuernas livianas hacia los hombros sin separar codos.",
+                            DosisAvanzar = "2 × 12–15",
+                            DosisMantener = "2 × 10–12",
+                            Nombre = "Flexo-extensión de brazos",
+                            PaginaReferenciaVivifrail = 48,
                             ProgramasAplica = "B"
                         },
                         new
@@ -288,71 +303,203 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                             Id = new Guid("00000000-0000-0000-0000-00000000e004"),
                             Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Sentado, tirar de la banda hacia el abdomen juntando escápulas.",
-                            Nombre = "Remo con banda elástica",
+                            DescripcionEjecucion = "Cinta elástica a la altura del pecho, extender codos.",
+                            DosisAvanzar = "2 × 12–15",
+                            DosisMantener = "2 × 10–12",
+                            Nombre = "Apertura horizontal de brazos",
+                            PaginaReferenciaVivifrail = 49,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e005"),
-                            Bloque = "Cardiovascular",
+                            Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Caminar a ritmo cómodo con ayuda técnica si corresponde, aumentando minutos progresivamente.",
-                            Nombre = "Caminata progresiva con apoyo",
+                            DescripcionEjecucion = "Apretar progresivamente y relajar.",
+                            DosisAvanzar = "2 × 12 c/mano",
+                            DosisMantener = "2 × 12 c/mano",
+                            Nombre = "Prensión manual con pelota",
+                            PaginaReferenciaVivifrail = 49,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e006"),
-                            Bloque = "Cardiovascular",
+                            Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Elevar rodillas alternando, de pie con apoyo o sentado.",
-                            Nombre = "Marcha estacionaria",
+                            DescripcionEjecucion = "Lenta y controlada, en rango sin dolor patelar.",
+                            DosisAvanzar = "2 × 12–15 c/pierna",
+                            DosisMantener = "2 × 10–12 c/pierna",
+                            Nombre = "Extensión de rodilla sin carga",
+                            PaginaReferenciaVivifrail = 50,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e007"),
-                            Bloque = "Equilibrio",
+                            Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "De pie con apoyo cercano, un pie levemente adelantado; mantener la posición.",
-                            Nombre = "Apoyo semitándem",
+                            DescripcionEjecucion = "Manos en respaldo, puntillas 3 s y bajar lento.",
+                            DosisAvanzar = "2 × 12–15",
+                            DosisMantener = "2 × 10–12",
+                            Nombre = "Pantorrillas de pie",
+                            PaginaReferenciaVivifrail = 51,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e008"),
-                            Bloque = "Equilibrio",
+                            Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Pies separados, trasladar el peso de una pierna a la otra con control.",
-                            Nombre = "Transferencia lateral de peso",
+                            DescripcionEjecucion = "Apoyada en silla, sin doblar rodilla ni inclinar tronco.",
+                            DosisAvanzar = "2 × 12–15 c/pierna",
+                            DosisMantener = "2 × 10–12 c/pierna",
+                            Nombre = "Separación de cadera",
+                            PaginaReferenciaVivifrail = 52,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e009"),
-                            Bloque = "Flexibilidad",
+                            Bloque = "Fuerza",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Sentado al borde, pierna extendida y talón apoyado; inclinar tronco hasta sentir tensión.",
-                            Nombre = "Estiramiento de isquiotibiales",
+                            DescripcionEjecucion = "Con apoyabrazos si lo necesita, mantener 1 s de pie.",
+                            DosisAvanzar = "2 × 12–15",
+                            DosisMantener = "2 × 8–12",
+                            Nombre = "Levantarse de la silla",
+                            PaginaReferenciaVivifrail = 53,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e00a"),
-                            Bloque = "Flexibilidad",
+                            Bloque = "Cardiovascular",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "Manos tras la cabeza o en marco de puerta; abrir codos hacia atrás.",
-                            Nombre = "Estiramiento de pectorales",
+                            DescripcionEjecucion = "Andar 20 s, descansar 10 s junto a apoyo.",
+                            DosisAvanzar = "5 veces",
+                            DosisMantener = "5 veces",
+                            Nombre = "Caminata fraccionada · parte 1",
+                            PaginaReferenciaVivifrail = 54,
                             ProgramasAplica = "B"
                         },
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000e00b"),
+                            Bloque = "Cardiovascular",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Andar 25 s (25–30 s al avanzar), descansar 20 s.",
+                            DosisAvanzar = "5–7 veces",
+                            DosisMantener = "4–5 veces",
+                            Nombre = "Caminata fraccionada · parte 2",
+                            PaginaReferenciaVivifrail = 54,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e00c"),
+                            Bloque = "Equilibrio",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "10 s en puntas y 10 s en talones con manos en apoyo.",
+                            DosisAvanzar = "2 series",
+                            DosisMantener = "2 series",
+                            Nombre = "Equilibrio punta – talón",
+                            PaginaReferenciaVivifrail = 55,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e00d"),
+                            Bloque = "Equilibrio",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Elevar un pie con apoyo de seguridad.",
+                            DosisAvanzar = "2 × 10 s c/pierna",
+                            DosisMantener = "2 × 8–10 s c/pierna",
+                            Nombre = "Equilibrio monopodal",
+                            PaginaReferenciaVivifrail = 55,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e00e"),
+                            Bloque = "Equilibrio",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Talón cerca de la punta del pie anterior, pausa 10 s.",
+                            DosisAvanzar = "2 × 10 pasos",
+                            DosisMantener = "2 × 8–10 pasos",
+                            Nombre = "Caminar con pies en línea",
+                            PaginaReferenciaVivifrail = 55,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e00f"),
+                            Bloque = "Equilibrio",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Puntillas hasta 10, pausa, talones hasta 10.",
+                            DosisAvanzar = "2 series",
+                            DosisMantener = "2 series",
+                            Nombre = "Marcha en puntas y talones",
+                            PaginaReferenciaVivifrail = 56,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e010"),
                             Bloque = "Flexibilidad",
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            DescripcionEjecucion = "De pie con apoyo, llevar talón al glúteo; mantener.",
-                            Nombre = "Estiramiento de cuádriceps",
+                            DescripcionEjecucion = "Sentada, manos entrelazadas hacia el techo.",
+                            DosisAvanzar = "2 × (3 × 10 s)",
+                            DosisMantener = "2 × (3 × 10 s)",
+                            Nombre = "Brazos arriba",
+                            PaginaReferenciaVivifrail = 58,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e011"),
+                            Bloque = "Flexibilidad",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Mano al hombro contrario, empujar codo suave.",
+                            DosisAvanzar = "2 × (3 × 10 s) c/lado",
+                            DosisMantener = "2 × (3 × 10 s) c/lado",
+                            Nombre = "Posterior de hombro",
+                            PaginaReferenciaVivifrail = 58,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e012"),
+                            Bloque = "Flexibilidad",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Sentada con espalda apoyada.",
+                            DosisAvanzar = "2 × (3 × 10 s) c/lado",
+                            DosisMantener = "2 × (3 × 10 s) c/lado",
+                            Nombre = "Cuello (rotación e inclinación)",
+                            PaginaReferenciaVivifrail = 59,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e013"),
+                            Bloque = "Flexibilidad",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Punta del pie hacia el cuerpo y luego hacia adelante.",
+                            DosisAvanzar = "2 × 10",
+                            DosisMantener = "2 × 10",
+                            Nombre = "Tobillos",
+                            PaginaReferenciaVivifrail = 59,
+                            ProgramasAplica = "B"
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-00000000e014"),
+                            Bloque = "Flexibilidad",
+                            CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DescripcionEjecucion = "Borde de la silla, talón apoyado, tronco recto adelante.",
+                            DosisAvanzar = "2 × (3 × 10 s) c/pierna",
+                            DosisMantener = "2 × (3 × 10 s) c/pierna",
+                            Nombre = "Posterior del muslo",
+                            PaginaReferenciaVivifrail = 60,
                             ProgramasAplica = "B"
                         });
                 });
