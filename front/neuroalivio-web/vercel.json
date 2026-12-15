@@ -4,7 +4,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/neuroalivio-web/browser",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://REEMPLAZAR-URL-DE-LA-API.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://neuroalivio.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
