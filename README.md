@@ -60,6 +60,20 @@ dotnet run --project src/NeuroAlivio.Api --launch-profile http   # http://localh
 - `POST /api/auth/login` → JWT. `GET /api/pacientes` (paginado, roles Administrador/Kinesiologo).
 - `GET /api/agenda/ical-token` devuelve la URL de suscripción iCal **personal** del usuario conectado (`POST /api/agenda/ical-token/rotar` la regenera y deja inválida la anterior). `GET /api/agenda/ical/{token}` entrega el `.ics` con tipo de cita e iniciales del paciente. Para suscribir desde el teléfono, la API debe ser accesible desde él.
 - `GET/POST /api/agenda` (citas del día / crear, con repetición semanal hasta fin de ciclo) y `POST /api/sesiones` (idempotente por `id`, pensado para la cola offline del front).
+
+### Endpoints
+
+| Área | Endpoint | Roles |
+|---|---|---|
+| Auth | `POST /api/auth/login` | anónimo |
+| Pacientes | `GET /api/pacientes` (paginado) · `POST /api/pacientes` (ingreso: ficha, antecedentes, evaluaciones, SPPB y programa Vivifrail propuesto) · `GET /api/pacientes/{id}` (ficha) · `PUT /api/pacientes/objetivos/{id}` | Administrador, Kinesiólogo |
+| Sesión | `GET /api/pacientes/{id}/sesion/preparar` (semana, n.º de sesión, dosificación sugerida, ejercicios del plan) · `POST /api/sesiones` (idempotente por `id`; una bandera roja o PA sobre el umbral suspende la sesión; `avanzaSemana` mueve el plan) | Administrador, Kinesiólogo |
+| Panel | `GET /api/panel` | Administrador, Kinesiólogo |
+| Reportes | `GET /api/reportes/cohorte` · `GET /api/reportes/pacientes/{id}?periodo=mes\|todo` | Administrador, Kinesiólogo |
+| Agenda | `GET /api/agenda?fecha=` · `GET /api/agenda/semana?desde=` · `POST /api/agenda` (repetición semanal; rechaza solapes) · `PUT /api/agenda/{id}/confirmacion` | todos los autenticados (Recepción sin datos clínicos) |
+| Configuración | `GET /api/configuracion` · `PUT /api/configuracion` · `PUT /api/configuracion/umbrales/{clave}` | GET: autenticados · PUT: Administrador |
+
+Un Kinesiólogo que no es Administrador solo ve a sus pacientes (y las citas de ellos).
 - Logs: consola y `logs/neuroalivio-AAAAMMDD.log`.
 
 ## Front

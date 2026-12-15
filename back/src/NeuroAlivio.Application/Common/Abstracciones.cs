@@ -6,6 +6,11 @@ public interface IUsuarioActual
     string? Id { get; }
     string? Nombre { get; }
     string? Ip { get; }
+    bool EsAdministrador { get; }
+    /// <summary>Administrador o Kinesiólogo: puede ver datos clínicos (Recepción no).</summary>
+    bool TieneAccesoClinico { get; }
+    /// <summary>null si ve todos los pacientes (Administrador); si no, el Id del kinesiólogo, que solo ve los suyos.</summary>
+    string? AlcanceKinesiologoId => EsAdministrador || !TieneAccesoClinico ? null : Id;
 }
 
 public sealed record PaginaDto<T>(IReadOnlyList<T> Items, int Total, int Pagina, int TamanoPagina)

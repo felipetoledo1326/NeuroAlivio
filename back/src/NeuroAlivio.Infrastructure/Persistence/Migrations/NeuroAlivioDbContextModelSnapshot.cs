@@ -578,11 +578,49 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AccionBajaAdherencia")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("AlertaBanderaRoja")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AtencionDomicilio")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AvisoAdherenciaBajaMeta")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CalendariosConectados")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<int>("CierreInactividadMin")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ComponenteEHabilitado")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ConservacionFichasAnios")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("CopiarRecordatorioCuidador")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset>("CreadoEn")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<string>("CreadoPor")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Direccion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("DuracionCicloSemanas")
+                        .HasColumnType("int");
 
                     b.Property<int>("DuracionEvaluacionIngresoMin")
                         .HasColumnType("int");
@@ -592,6 +630,14 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("DuracionSesionSupervisadaMin")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsometricosHabilitados")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Modalidad")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<DateTimeOffset?>("ModificadoEn")
                         .HasColumnType("datetimeoffset");
@@ -604,16 +650,64 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("NotificacionesPush")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PrivacidadCalendario")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<string>("ProfesionalResponsable")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ProgramasHabilitados")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<bool>("RecordatorioPaciente")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Reevaluacion")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<string>("RegistroSuperintendenciaSalud")
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<bool>("ReporteMensualMedico")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Respaldo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("ResumenSemanal")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("SesionesPorSemanaPorDefecto")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("SincronizarCalendario")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Telefono")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<int>("TiempoEntrePacientesMin")
                         .HasColumnType("int");
+
+                    b.Property<bool>("TrabajoSinConexion")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("VerificacionDosPasos")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
@@ -623,12 +717,36 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("00000000-0000-0000-0000-00000000c000"),
+                            AccionBajaAdherencia = "SugerirMantener",
+                            AlertaBanderaRoja = true,
+                            AtencionDomicilio = false,
+                            AvisoAdherenciaBajaMeta = true,
+                            CalendariosConectados = "",
+                            CierreInactividadMin = 15,
+                            ComponenteEHabilitado = true,
+                            ConservacionFichasAnios = 15,
+                            CopiarRecordatorioCuidador = true,
                             CreadoEn = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            DuracionCicloSemanas = 12,
                             DuracionEvaluacionIngresoMin = 60,
                             DuracionReevaluacionMin = 60,
                             DuracionSesionSupervisadaMin = 45,
+                            IsometricosHabilitados = true,
+                            Modalidad = "SoloConsulta",
                             Nombre = "NeuroAlivio",
-                            TiempoEntrePacientesMin = 10
+                            NotificacionesPush = true,
+                            PrivacidadCalendario = "TipoEIniciales",
+                            ProgramasHabilitados = "A,B,C1,C2,D",
+                            RecordatorioPaciente = true,
+                            Reevaluacion = "InicioSemana6Semana12",
+                            ReporteMensualMedico = false,
+                            Respaldo = "Diario",
+                            ResumenSemanal = true,
+                            SesionesPorSemanaPorDefecto = 2,
+                            SincronizarCalendario = true,
+                            TiempoEntrePacientesMin = 10,
+                            TrabajoSinConexion = true,
+                            VerificacionDosPasos = false
                         });
                 });
 
@@ -667,6 +785,10 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
 
                     b.Property<int?>("EvaBasal")
                         .HasColumnType("int");
+
+                    b.Property<string>("EvaZona")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("date");
@@ -768,6 +890,48 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                     b.ToTable("EvaluacionesMedicasPrevias", (string)null);
                 });
 
+            modelBuilder.Entity("NeuroAlivio.Domain.Entities.ObjetivoTratamiento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreadoEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreadoPor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset?>("EliminadoEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("EliminadoPor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Logrado")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("ModificadoEn")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ModificadoPor")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("PlanTratamientoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanTratamientoId");
+
+                    b.ToTable("ObjetivosTratamiento", (string)null);
+                });
+
             modelBuilder.Entity("NeuroAlivio.Domain.Entities.Paciente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -778,6 +942,9 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTimeOffset?>("ConsentimientoEn")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<DateTimeOffset>("CreadoEn")
                         .HasColumnType("datetimeoffset");
@@ -806,6 +973,10 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
 
                     b.Property<DateOnly>("FechaNacimiento")
                         .HasColumnType("date");
+
+                    b.Property<string>("KinesiologoId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
 
                     b.Property<string>("MedicoTratante")
                         .HasMaxLength(200)
@@ -842,6 +1013,8 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("KinesiologoId");
+
                     b.HasIndex("Rut")
                         .IsUnique()
                         .HasFilter("[EliminadoEn] IS NULL");
@@ -854,6 +1027,10 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BloqueAdicionalDescripcion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<bool>("BloqueIsometricosTendinopatia")
                         .HasColumnType("bit");
@@ -884,10 +1061,6 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("ModificadoPor")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Objetivos")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<Guid>("PacienteId")
                         .HasColumnType("uniqueidentifier");
@@ -1402,6 +1575,17 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
                     b.Navigation("Paciente");
                 });
 
+            modelBuilder.Entity("NeuroAlivio.Domain.Entities.ObjetivoTratamiento", b =>
+                {
+                    b.HasOne("NeuroAlivio.Domain.Entities.PlanTratamiento", "Plan")
+                        .WithMany("Objetivos")
+                        .HasForeignKey("PlanTratamientoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Plan");
+                });
+
             modelBuilder.Entity("NeuroAlivio.Domain.Entities.PlanTratamiento", b =>
                 {
                     b.HasOne("NeuroAlivio.Domain.Entities.Paciente", "Paciente")
@@ -1528,6 +1712,8 @@ namespace NeuroAlivio.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("NeuroAlivio.Domain.Entities.PlanTratamiento", b =>
                 {
+                    b.Navigation("Objetivos");
+
                     b.Navigation("Sesiones");
                 });
 

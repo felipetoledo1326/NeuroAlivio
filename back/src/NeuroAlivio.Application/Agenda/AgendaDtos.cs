@@ -4,11 +4,25 @@ public sealed record CitaDto(
     Guid Id, Guid? PacienteId, string Tipo, DateTimeOffset Inicio, DateTimeOffset Fin, string Confirmacion,
     bool RecordatorioWhatsApp, bool AvisarCuidador, bool RepetirSemanalmenteHastaFinCiclo, bool SincronizarCalendario);
 
+/// <summary>Cita para la grilla de agenda. Programa y semana solo se informan a roles con acceso clínico.</summary>
+public sealed record CitaAgendaDto(
+    Guid Id, Guid? PacienteId, string? PacienteNombre, string? Iniciales, string Tipo, DateTimeOffset Inicio, DateTimeOffset Fin,
+    string Confirmacion, bool RecordatorioWhatsApp, bool AvisarCuidador, bool Repite, bool SincronizarCalendario,
+    string? Programa, int? Semana, int? DuracionCiclo);
+
+public sealed record CambiarConfirmacionDto(string Estado);
+
 public interface IAgendaAppService
 {
     Task<IReadOnlyList<CitaDto>> ObtenerDelDiaAsync(DateOnly fecha, CancellationToken ct = default);
-    /// <summary>Crea la cita; si se pide repetición semanal, crea además las del resto del ciclo. Devuelve la primera.</summary>
+    /// <summary>Siete días desde <paramref name="desde"/> (hora de Santiago).</summary>
+    Task<IReadOnlyList<CitaAgendaDto>> ObtenerSemanaAsync(DateOnly desde, CancellationToken ct = default);
+    /// <summary>
+    /// Crea la cita; con repetición semanal crea además las del resto del ciclo. Falla si alguna se solapa con otra
+    /// cita no cancelada. Devuelve la primera.
+    /// </summary>
     Task<CitaDto> CrearAsync(CitaDto cita, CancellationToken ct = default);
+    Task<CitaDto?> CambiarConfirmacionAsync(Guid id, string estado, CancellationToken ct = default);
 }
 
 public interface IIcalTokenService

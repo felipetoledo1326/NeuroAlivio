@@ -15,6 +15,19 @@ public class AgendaController(IAgendaAppService agenda, IAgendaIcalService ical,
     public Task<IReadOnlyList<CitaDto>> ObtenerDelDia([FromQuery] DateOnly? fecha, CancellationToken ct) =>
         agenda.ObtenerDelDiaAsync(fecha ?? DateOnly.FromDateTime(reloj.Ahora.DateTime), ct);
 
+    /// <summary>Siete días desde la fecha indicada (por defecto, el lunes de esta semana).</summary>
+    [HttpGet("semana"), Authorize]
+    public Task<IReadOnlyList<CitaAgendaDto>> ObtenerSemana([FromQuery] DateOnly? desde, CancellationToken ct)
+    {
+        var hoy = DateOnly.FromDateTime(reloj.Ahora.DateTime);
+        var lunes = hoy.AddDays(-(((int)hoy.DayOfWeek + 6) % 7));
+        return agenda.ObtenerSemanaAsync(desde ?? lunes, ct);
+    }
+
+    [HttpPut("{id:guid}/confirmacion"), Authorize]
+    public async Task<ActionResult<CitaDto>> CambiarConfirmacion(Guid id, CambiarConfirmacionDto dto, CancellationToken ct) =>
+        await agenda.CambiarConfirmacionAsync(id, dto.Estado, ct) is { } c ? c : NotFound();
+
     [HttpPost, Authorize(Roles = $"{Roles.Administrador},{Roles.Kinesiologo},{Roles.Recepcion}")]
     public async Task<ActionResult<CitaDto>> Crear(CitaDto cita, CancellationToken ct)
     {

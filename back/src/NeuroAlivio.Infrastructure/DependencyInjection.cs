@@ -46,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<IAgendaIcalService, AgendaIcalService>();
         services.AddScoped<IIcalTokenService, IcalTokenService>();
         services.AddScoped<IPlanTratamientoRepository, PlanTratamientoRepository>();
+        services.AddScoped<ICatalogoEjercicioRepository, CatalogoEjercicioRepository>();
+        services.AddScoped<IConfiguracionRepository, ConfiguracionRepository>();
         services.AddScoped<DbInitializer>();
         return services;
     }

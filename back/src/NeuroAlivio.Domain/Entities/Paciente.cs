@@ -17,6 +17,9 @@ public class Paciente : EntidadClinica
     public string? MedicoTratante { get; set; }
     public AyudaTecnica AyudaTecnica { get; set; } = AyudaTecnica.Ninguna;
     public EstadoPaciente Estado { get; set; } = EstadoPaciente.EnEspera;
+    public DateTimeOffset? ConsentimientoEn { get; set; }
+    /// <summary>Usuario (kinesiólogo) responsable; un Kinesiólogo solo ve a sus pacientes.</summary>
+    public string? KinesiologoId { get; set; }
 
     public AntecedenteClinico? Antecedente { get; set; }
     public ICollection<EvaluacionMedicaPrevia> EvaluacionesMedicas { get; set; } = new List<EvaluacionMedicaPrevia>();

@@ -14,5 +14,11 @@ public enum BanderaRoja
 public enum EstadoSesion { Borrador = 1, Completada = 2, Suspendida = 3 }
 public enum EstadoLogro { NoRealizado = 0, Parcial = 1, Completo = 2 }
 public enum TipoCita { SesionSupervisada = 1, Reevaluacion = 2, EvaluacionIngreso = 3, Bloqueo = 4 }
-public enum EstadoConfirmacion { Pendiente = 1, Confirmada = 2, Cancelada = 3 }
+public enum EstadoConfirmacion { Pendiente = 1, Confirmada = 2, Cancelada = 3, Asistio = 4, NoAsistio = 5 }
 public enum AccionAcceso { Lectura = 1, Creacion = 2, Modificacion = 3, Eliminacion = 4 }
+public enum ModalidadAtencion { ConsultaYDomicilio = 1, SoloConsulta = 2, SoloDomicilio = 3 }
+public enum PlanReevaluacion { InicioSemana6Semana12 = 1, InicioSemana12 = 2 }
+public enum AccionBajaAdherencia { SugerirMantener = 1, SoloAvisar = 2 }
+public enum ProveedorCalendario { Google = 1, ICloud = 2, Outlook = 3 }
+public enum PrivacidadCalendario { TipoEIniciales = 1, SoloAtencion = 2, NombreCompleto = 3 }
+public enum FrecuenciaRespaldo { Diario = 1, Semanal = 2 }

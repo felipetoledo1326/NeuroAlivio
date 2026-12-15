@@ -38,3 +38,18 @@ public static class ClasificadorVivifrail
         return new ResultadoVivifrail(programa, riesgo.HayRiesgo);
     }
 }
+
+/// <summary>Tramos de «tiempo que camina sin ayuda» del formulario de ingreso, con su límite inferior en minutos.</summary>
+public static class TramoCaminata
+{
+    public static int MinutosDesdeTramo(string tramo) => tramo switch
+    {
+        "MenosDe10" => 0,
+        "De10a30" => 10,
+        "De30a45" => 30,
+        "MasDe45" => 45,
+        _ => throw new Common.ReglaDeDominioException($"Tramo de caminata inválido: '{tramo}'.")
+    };
+
+    public static string TramoDesdeMinutos(int minutos) => minutos switch { < 10 => "MenosDe10", < 30 => "De10a30", < 45 => "De30a45", _ => "MasDe45" };
+}

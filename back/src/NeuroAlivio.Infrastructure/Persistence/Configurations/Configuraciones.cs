@@ -36,6 +36,8 @@ public class PacienteConfig : IEntityTypeConfiguration<Paciente>
         b.Property(x => x.CuidadorNombre).HasMaxLength(200);
         b.Property(x => x.CuidadorTelefono).HasMaxLength(30);
         b.Property(x => x.MedicoTratante).HasMaxLength(200);
+        b.Property(x => x.KinesiologoId).HasMaxLength(64);
+        b.HasIndex(x => x.KinesiologoId);
         b.HasOne(x => x.Antecedente).WithOne(a => a.Paciente).HasForeignKey<AntecedenteClinico>(a => a.PacienteId);
         b.HasMany(x => x.EvaluacionesMedicas).WithOne(e => e.Paciente).HasForeignKey(e => e.PacienteId);
         b.HasMany(x => x.EvaluacionesFuncionales).WithOne(e => e.Paciente).HasForeignKey(e => e.PacienteId);
@@ -71,6 +73,7 @@ public class EvaluacionFuncionalConfig : IEntityTypeConfiguration<EvaluacionFunc
         b.ToTable("EvaluacionesFuncionales");
         b.Ignore(x => x.SppbTotal); b.Ignore(x => x.VelocidadMarchaMs);
         b.Ignore(x => x.CriteriosRiesgo); b.Ignore(x => x.RiesgoCaidas);
+        b.Property(x => x.EvaZona).HasMaxLength(200);
         b.Property(x => x.MarchaSegundos6m).HasPrecision(6, 2);
         b.Property(x => x.TugSegundos).HasPrecision(6, 2);
     }
@@ -81,8 +84,18 @@ public class PlanTratamientoConfig : IEntityTypeConfiguration<PlanTratamiento>
     public void Configure(EntityTypeBuilder<PlanTratamiento> b)
     {
         b.ToTable("PlanesTratamiento");
-        b.Property(x => x.Objetivos).HasMaxLength(2000);
+        b.Property(x => x.BloqueAdicionalDescripcion).HasMaxLength(300);
+        b.HasMany(x => x.Objetivos).WithOne(o => o.Plan).HasForeignKey(o => o.PlanTratamientoId);
         b.HasMany(x => x.Sesiones).WithOne(s => s.Plan).HasForeignKey(s => s.PlanTratamientoId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public class ObjetivoTratamientoConfig : IEntityTypeConfiguration<ObjetivoTratamiento>
+{
+    public void Configure(EntityTypeBuilder<ObjetivoTratamiento> b)
+    {
+        b.ToTable("ObjetivosTratamiento");
+        b.Property(x => x.Texto).HasMaxLength(300).IsRequired();
     }
 }
 
@@ -145,6 +158,10 @@ public class ConfiguracionConsultaConfig : IEntityTypeConfiguration<Configuracio
         b.Property(x => x.Nombre).HasMaxLength(100).IsRequired();
         b.Property(x => x.ProfesionalResponsable).HasMaxLength(200);
         b.Property(x => x.RegistroSuperintendenciaSalud).HasMaxLength(60);
+        b.Property(x => x.Telefono).HasMaxLength(30);
+        b.Property(x => x.Direccion).HasMaxLength(300);
+        b.Property(x => x.ProgramasHabilitados).ComoCsv();
+        b.Property(x => x.CalendariosConectados).ComoCsv();
         b.OwnsMany(x => x.Horario, h =>
         {
             h.ToTable("ConfiguracionConsulta_Horario");
@@ -154,9 +171,18 @@ public class ConfiguracionConsultaConfig : IEntityTypeConfiguration<Configuracio
         });
         b.HasData(new
         {
-            Id = SemillaIds.Configuracion, Nombre = "NeuroAlivio",
+            Id = SemillaIds.Configuracion, Nombre = "NeuroAlivio", Modalidad = ModalidadAtencion.SoloConsulta,
             DuracionSesionSupervisadaMin = 45, DuracionReevaluacionMin = 60, DuracionEvaluacionIngresoMin = 60,
-            TiempoEntrePacientesMin = 10, CreadoEn = SemillaIds.Fecha
+            TiempoEntrePacientesMin = 10, SesionesPorSemanaPorDefecto = 2, DuracionCicloSemanas = 12,
+            Reevaluacion = PlanReevaluacion.InicioSemana6Semana12, AccionBajaAdherencia = AccionBajaAdherencia.SugerirMantener,
+            ProgramasHabilitados = new List<ProgramaVivifrail> { ProgramaVivifrail.A, ProgramaVivifrail.B, ProgramaVivifrail.C1, ProgramaVivifrail.C2, ProgramaVivifrail.D },
+            ComponenteEHabilitado = true, IsometricosHabilitados = true, AtencionDomicilio = false,
+            RecordatorioPaciente = true, CopiarRecordatorioCuidador = true, AlertaBanderaRoja = true, AvisoAdherenciaBajaMeta = true,
+            ResumenSemanal = true, ReporteMensualMedico = false, NotificacionesPush = true, TrabajoSinConexion = true,
+            SincronizarCalendario = true, CalendariosConectados = new List<ProveedorCalendario>(),
+            PrivacidadCalendario = PrivacidadCalendario.TipoEIniciales, VerificacionDosPasos = false,
+            CierreInactividadMin = 15, ConservacionFichasAnios = 15, Respaldo = FrecuenciaRespaldo.Diario,
+            CreadoEn = SemillaIds.Fecha
         });
     }
 }

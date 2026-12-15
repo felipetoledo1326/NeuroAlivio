@@ -24,6 +24,7 @@ public class EvaluacionFuncional : EntidadClinica
     public decimal? TugSegundos { get; set; }
     public int? SitToStand30s { get; set; }
     public int? EvaBasal { get; set; }
+    public string? EvaZona { get; set; }
 
     // Criterios de riesgo de caídas
     public int CaidasUltimoAnio { get; set; }
