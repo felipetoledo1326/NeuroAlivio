@@ -1,21 +1,26 @@
 <div class="shell">
-  <nav class="menu" aria-label="Principal">
-    <div class="marca">NeuroAlivio</div>
-    <ul>
+  <nav class="menu" aria-label="Navegación principal">
+    <div class="marca">
+      <div class="logo" aria-hidden="true">N</div>
+      <div class="marca-txt">
+        <span class="marca-nombre">NeuroAlivio</span>
+        <span class="marca-sub">Kinesiología</span>
+      </div>
+    </div>
+    <div class="enlaces">
       @for (item of items(); track item.ruta) {
-        <li>
-          <a [routerLink]="item.ruta" routerLinkActive="activo">
-            <span class="icono" aria-hidden="true">{{ item.icono }}</span>
-            <span>{{ item.etiqueta }}</span>
-          </a>
-        </li>
+        <a class="nl" [routerLink]="item.ruta" routerLinkActive="activo">{{ item.etiqueta }}</a>
       }
-    </ul>
+    </div>
     <div class="usuario">
       @if (usuario(); as u) {
-        <span>{{ u.nombre }}</span>
+        <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+        <div class="usuario-txt">
+          <span class="usuario-nombre">{{ u.nombre }}</span>
+          <span class="usuario-rol">{{ rolEtiqueta() }}</span>
+          <button type="button" class="salir" (click)="salir()">Salir</button>
+        </div>
       }
-      <button type="button" (click)="salir()">Salir</button>
     </div>
   </nav>
   <main class="contenido">

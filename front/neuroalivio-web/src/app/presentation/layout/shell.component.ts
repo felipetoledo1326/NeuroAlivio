@@ -7,16 +7,15 @@ import { Rol } from '@domain/enums';
 interface ItemMenu {
   ruta: string;
   etiqueta: string;
-  icono: string;
   soloClinico: boolean;
 }
 
 const ITEMS: ItemMenu[] = [
-  { ruta: '/panel', etiqueta: 'Panel', icono: '◧', soloClinico: true },
-  { ruta: '/pacientes', etiqueta: 'Pacientes', icono: '☺', soloClinico: true },
-  { ruta: '/reportes', etiqueta: 'Reportes', icono: '▤', soloClinico: true },
-  { ruta: '/agenda', etiqueta: 'Agenda', icono: '▦', soloClinico: false },
-  { ruta: '/configuracion', etiqueta: 'Configuración', icono: '⚙', soloClinico: true },
+  { ruta: '/panel', etiqueta: 'Panel', soloClinico: true },
+  { ruta: '/pacientes', etiqueta: 'Pacientes', soloClinico: true },
+  { ruta: '/reportes', etiqueta: 'Reportes', soloClinico: true },
+  { ruta: '/agenda', etiqueta: 'Agenda', soloClinico: false },
+  { ruta: '/configuracion', etiqueta: 'Configuración', soloClinico: true },
 ];
 
 @Component({
@@ -36,6 +35,18 @@ export class ShellComponent implements OnInit, OnDestroy {
   protected readonly items = computed(() => {
     const esRecepcion = this.usuario()?.rol === Rol.Recepcion;
     return ITEMS.filter((i) => !(esRecepcion && i.soloClinico));
+  });
+
+  protected readonly iniciales = computed(() => {
+    const p = (this.usuario()?.nombre ?? '').split(/\s+/).filter(Boolean);
+    return ((p[0]?.[0] ?? '') + ((p.length >= 3 ? p[2] : p[1])?.[0] ?? '')).toUpperCase();
+  });
+  protected readonly rolEtiqueta = computed(() => {
+    switch (this.usuario()?.rol) {
+      case Rol.Administrador: return 'Administradora';
+      case Rol.Kinesiologo: return 'Kinesióloga';
+      default: return 'Recepción';
+    }
   });
 
   ngOnInit(): void {
