@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using NeuroAlivio.Api.Infrastructure;
@@ -63,8 +64,18 @@ builder.Services.AddSwaggerGen(o =>
     });
 });
 
+// Detrás de un proxy (Vercel, Render, etc.): respeta X-Forwarded-* para generar bien las URLs (p. ej. el feed iCal).
+builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedHost;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseSerilogRequestLogging();
 if (app.Environment.IsDevelopment())
@@ -78,7 +89,16 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
 
-if (app.Environment.IsDevelopment())
+// Migraciones y seed al iniciar: siempre en desarrollo; en producción solo si se pide (Database:MigrarAlIniciar / Seed:EjecutarAlIniciar).
+var migrar = app.Configuration.GetValue<bool>("Database:MigrarAlIniciar");
+if (migrar)
+{
+    // Si la migración falla, el arranque falla: mejor que servir una API sobre un esquema a medias.
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<NeuroAlivioDbContext>().Database.MigrateAsync();
+    Log.Information("Migraciones aplicadas.");
+}
+if (app.Environment.IsDevelopment() || migrar || app.Configuration.GetValue<bool>("Seed:EjecutarAlIniciar"))
 {
     try
     {

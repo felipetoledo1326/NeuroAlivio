@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\NeuroAlivio.Application\NeuroAlivio.Application.csproj" />
     <ProjectReference Include="..\NeuroAlivio.Infrastructure\NeuroAlivio.Infrastructure.csproj" />
+    <ProjectReference Include="..\NeuroAlivio.Migrations.Postgres\NeuroAlivio.Migrations.Postgres.csproj" />
   </ItemGroup>
 
 </Project>

@@ -37,7 +37,7 @@ public class AgendaController(IAgendaAppService agenda, IAgendaIcalService ical,
     public async Task<ActionResult<CitaDto>> Crear(CitaDto cita, CancellationToken ct)
     {
         var creada = await agenda.CrearAsync(cita, ct);
-        return CreatedAtAction(nameof(ObtenerDelDia), new { fecha = DateOnly.FromDateTime(creada.Inicio.DateTime) }, creada);
+        return CreatedAtAction(nameof(ObtenerDelDia), new { fecha = DateOnly.FromDateTime(ZonaHoraria.ALocal(creada.Inicio).DateTime) }, creada);
     }
 
     /// <summary>URL personal de suscripción iCal del usuario conectado.</summary>

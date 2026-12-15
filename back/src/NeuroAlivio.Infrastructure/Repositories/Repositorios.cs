@@ -31,7 +31,8 @@ public sealed class PacienteRepository(NeuroAlivioDbContext db) : IPacienteRepos
         if (!string.IsNullOrWhiteSpace(busqueda))
         {
             var t = busqueda.Trim();
-            q = q.Where(p => p.NombreCompleto.Contains(t));
+            var minus = t.ToLower();   // sin distinguir mayúsculas en ambos motores (PostgreSQL sí las distingue)
+            q = q.Where(p => p.NombreCompleto.ToLower().Contains(minus));
         }
         var total = await q.CountAsync(ct);
         var items = await q.OrderBy(p => p.NombreCompleto).Skip((pagina - 1) * tamano).Take(tamano).ToListAsync(ct);

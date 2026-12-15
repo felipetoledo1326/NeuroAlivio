@@ -21,10 +21,19 @@ public static class DependencyInjection
     {
         services.AddSingleton<IReloj, RelojSistema>();
         services.AddScoped<AuditoriaInterceptor>();
+        // Database:Provider = SqlServer (por defecto, desarrollo local) | Postgres (Supabase en producción).
+        var postgres = string.Equals(config["Database:Provider"], "Postgres", StringComparison.OrdinalIgnoreCase);
+        var cadena = config.GetConnectionString("Default")
+            ?? throw new InvalidOperationException("Falta ConnectionStrings:Default (User Secrets o variable de entorno).");
         services.AddDbContext<NeuroAlivioDbContext>((sp, opt) =>
-            opt.UseSqlServer(config.GetConnectionString("Default")
-                    ?? throw new InvalidOperationException("Falta ConnectionStrings:Default (User Secrets)."))
-               .AddInterceptors(sp.GetRequiredService<AuditoriaInterceptor>()));
+        {
+            if (postgres)
+                // Las migraciones de PostgreSQL viven en su propio ensamblado: no se mezclan con las de SQL Server.
+                opt.UseNpgsql(ConexionPostgres.Normalizar(cadena), o => o.MigrationsAssembly("NeuroAlivio.Migrations.Postgres"));
+            else
+                opt.UseSqlServer(cadena);
+            opt.AddInterceptors(sp.GetRequiredService<AuditoriaInterceptor>());
+        });
         services.AddScoped<IUnidadDeTrabajo>(sp => sp.GetRequiredService<NeuroAlivioDbContext>());
 
         services.AddIdentityCore<ApplicationUser>(o =>
@@ -47,7 +56,8 @@ public static class DependencyInjection
         services.AddScoped<IAgendaIcalService, AgendaIcalService>();
 
         services.Configure<Respaldo.RespaldoOptions>(config.GetSection(Respaldo.RespaldoOptions.Seccion));
-        services.AddHostedService<Respaldo.RespaldoHostedService>();
+        // El respaldo con BACKUP DATABASE es de SQL Server; en Supabase los respaldos los administra la plataforma.
+        if (!postgres) services.AddHostedService<Respaldo.RespaldoHostedService>();
         services.AddScoped<IIcalTokenService, IcalTokenService>();
         services.AddScoped<IPlanTratamientoRepository, PlanTratamientoRepository>();
         services.AddScoped<ICatalogoEjercicioRepository, CatalogoEjercicioRepository>();
