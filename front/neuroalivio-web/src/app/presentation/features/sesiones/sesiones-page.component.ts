@@ -90,7 +90,7 @@ const claveBloque = (b: BloquePlan): string => b.bloque.trim().slice(0, 3).toLow
             </div>
             <span class="sub">{{ p.pacienteNombre }} · {{ p.edad }} años{{ p.diagnosticos ? ' · ' + p.diagnosticos : '' }}{{ p.ayudaTecnica ? ' · ' + p.ayudaTecnica : '' }}</span>
           </div>
-          <label class="fl" style="width: 180px">Fecha
+          <label class="fl fecha">Fecha
             <input class="inp" type="date" [value]="fecha()" (input)="fecha.set($any($event.target).value)" />
           </label>
         </header>
@@ -112,32 +112,32 @@ const claveBloque = (b: BloquePlan): string => b.bloque.trim().slice(0, 3).toLow
             <section class="card" aria-labelledby="v-h">
               <h2 id="v-h" class="h2">1 · Signos vitales y tolerancia</h2>
               <div class="scroll">
-                <table style="min-width: 560px">
+                <table class="t-vit">
                   <thead><tr><th class="th">Parámetro</th><th class="th">Pre-sesión (reposo)</th><th class="th">Post-sesión (calma)</th><th class="th">Criterio de seguridad</th></tr></thead>
                   <tbody>
                     <tr>
-                      <td class="td neg">Presión arterial</td>
-                      <td class="td"><input class="inp" type="text" aria-label="Presión arterial pre" placeholder="___ / ___ mmHg" (input)="alPaPre($any($event.target).value)" /></td>
-                      <td class="td"><input class="inp" type="text" aria-label="Presión arterial post" placeholder="___ / ___ mmHg" (input)="alPaPost($any($event.target).value)" /></td>
-                      <td class="td hint">Suspender si > {{ p.umbrales.paSistolica }}/{{ p.umbrales.paDiastolica }} mmHg o mareo ortostático</td>
+                      <td class="td neg c-param">Presión arterial</td>
+                      <td class="td" data-l="Pre-sesión"><input class="inp" type="text" aria-label="Presión arterial pre" placeholder="___ / ___ mmHg" (input)="alPaPre($any($event.target).value)" /></td>
+                      <td class="td" data-l="Post-sesión"><input class="inp" type="text" aria-label="Presión arterial post" placeholder="___ / ___ mmHg" (input)="alPaPost($any($event.target).value)" /></td>
+                      <td class="td hint c-crit">Suspender si > {{ p.umbrales.paSistolica }}/{{ p.umbrales.paDiastolica }} mmHg o mareo ortostático</td>
                     </tr>
                     <tr>
-                      <td class="td neg">Frecuencia cardíaca</td>
-                      <td class="td"><input class="inp" type="text" aria-label="Frecuencia cardíaca pre" placeholder="lpm" (input)="fc.set(num($any($event.target).value))" /></td>
-                      <td class="td"><input class="inp" type="text" aria-label="Frecuencia cardíaca post" placeholder="lpm" (input)="fcPost.set(num($any($event.target).value))" /></td>
-                      <td class="td hint">Vigilar taquicardia o palpitaciones</td>
+                      <td class="td neg c-param">Frecuencia cardíaca</td>
+                      <td class="td" data-l="Pre-sesión"><input class="inp" type="text" aria-label="Frecuencia cardíaca pre" placeholder="lpm" (input)="fc.set(num($any($event.target).value))" /></td>
+                      <td class="td" data-l="Post-sesión"><input class="inp" type="text" aria-label="Frecuencia cardíaca post" placeholder="lpm" (input)="fcPost.set(num($any($event.target).value))" /></td>
+                      <td class="td hint c-crit">Vigilar taquicardia o palpitaciones</td>
                     </tr>
                     <tr>
-                      <td class="td neg">Saturación O₂</td>
-                      <td class="td"><input class="inp" type="text" aria-label="Saturación O₂ pre" placeholder="%" (input)="spo2.set(num($any($event.target).value))" /></td>
-                      <td class="td"><input class="inp" type="text" aria-label="Saturación O₂ post" placeholder="%" (input)="spo2Post.set(num($any($event.target).value))" /></td>
-                      <td class="td hint">Vigilar disnea o cianosis distal</td>
+                      <td class="td neg c-param">Saturación O₂</td>
+                      <td class="td" data-l="Pre-sesión"><input class="inp" type="text" aria-label="Saturación O₂ pre" placeholder="%" (input)="spo2.set(num($any($event.target).value))" /></td>
+                      <td class="td" data-l="Post-sesión"><input class="inp" type="text" aria-label="Saturación O₂ post" placeholder="%" (input)="spo2Post.set(num($any($event.target).value))" /></td>
+                      <td class="td hint c-crit">Vigilar disnea o cianosis distal</td>
                     </tr>
                     <tr>
-                      <td class="td neg">Escala de Borg (0–10)</td>
-                      <td class="td"><input class="inp" type="text" aria-label="Escala de Borg (0–10) pre" placeholder="/ 10" (input)="borg.set(num($any($event.target).value))" /></td>
-                      <td class="td"><input class="inp" type="text" aria-label="Escala de Borg (0–10) post" placeholder="/ 10" (input)="borgPost.set(num($any($event.target).value))" /></td>
-                      <td class="td hint">Debe poder hablar con comodidad</td>
+                      <td class="td neg c-param">Escala de Borg (0–10)</td>
+                      <td class="td" data-l="Pre-sesión"><input class="inp" type="text" aria-label="Escala de Borg (0–10) pre" placeholder="/ 10" (input)="borg.set(num($any($event.target).value))" /></td>
+                      <td class="td" data-l="Post-sesión"><input class="inp" type="text" aria-label="Escala de Borg (0–10) post" placeholder="/ 10" (input)="borgPost.set(num($any($event.target).value))" /></td>
+                      <td class="td hint c-crit">Debe poder hablar con comodidad</td>
                     </tr>
                   </tbody>
                 </table>
@@ -165,14 +165,14 @@ const claveBloque = (b: BloquePlan): string => b.bloque.trim().slice(0, 3).toLow
                   <span class="bl-pct">{{ porcentajeBloque(bl) * 100 | number: '1.0-0' }}%</span>
                 </div>
                 <div class="scroll">
-                  <table style="min-width: 620px">
-                    <thead><tr><th class="th" style="width: 30%">Ejercicio</th><th class="th">Ejecución</th><th class="th" style="width: 120px">Dosis</th><th class="th" style="width: 210px">Logrado</th></tr></thead>
+                  <table class="t-ej">
+                    <thead><tr><th class="th c-nom">Ejercicio</th><th class="th">Ejecución</th><th class="th c-dosis">Dosis</th><th class="th c-logro">Logrado</th></tr></thead>
                     <tbody>
                       @for (e of bl.ejercicios; track e.id) {
                         <tr>
-                          <td class="td"><span class="neg">{{ e.nombre }}</span>@if (e.paginaReferencia) {<br /><span class="hint">Pág. {{ e.paginaReferencia }}</span>}</td>
-                          <td class="td hint ejec">{{ e.ejecucion }}</td>
-                          <td class="td dosis">{{ dosisDe(e) ?? 'Sin dosis' }}</td>
+                          <td class="td c-nom-td"><span class="neg">{{ e.nombre }}</span>@if (e.paginaReferencia) {<br /><span class="hint">Pág. {{ e.paginaReferencia }}</span>}</td>
+                          <td class="td hint ejec" data-l="Ejecución">{{ e.ejecucion }}</td>
+                          <td class="td dosis" data-l="Dosis">{{ dosisDe(e) ?? 'Sin dosis' }}</td>
                           <td class="td">
                             <div role="radiogroup" [attr.aria-label]="'Logro de ' + e.nombre" class="logro">
                               <button type="button" role="radio" class="lg completo" [class.sel]="logroDe(e.id) === 'Completo'" [attr.aria-checked]="logroDe(e.id) === 'Completo'" (click)="fijarLogro(e.id, 'Completo')">Completo</button>
@@ -304,6 +304,12 @@ const claveBloque = (b: BloquePlan): string => b.bloque.trim().slice(0, 3).toLow
     .lateral { flex: 1 1 260px; min-width: 0; position: sticky; top: 20px; display: flex; flex-direction: column; gap: 16px; }
     .scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .t-vit { min-width: 560px; }
+    .t-ej { min-width: 620px; }
+    .c-nom { width: 30%; }
+    .c-dosis { width: 120px; }
+    .c-logro { width: 210px; }
+    .fecha { width: 180px; }
     .eva { display: flex; flex-direction: column; gap: 8px; }
     .eva-l { font-size: 13px; font-weight: 600; }
     .verde { color: #0f6b63; }
@@ -339,6 +345,60 @@ const claveBloque = (b: BloquePlan): string => b.bloque.trim().slice(0, 3).toLow
     .alertas { background: #fdf0e1; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
     .alertas h2 { margin: 0; font-size: 14px; font-weight: 600; color: #8a3b05; font-family: inherit; }
     .alertas p { margin: 0; font-size: 14px; line-height: 1.5; color: #4a2306; }
+
+    /* ===== Tablet: el panel lateral baja y se reparte en columnas ===== */
+    @media (max-width: 1023px) {
+      .lateral { position: static; flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
+    }
+
+    /* ===== Tablet y teléfono: el menú lateral resta ancho, las tablas pasan a tarjetas ===== */
+    @media (max-width: 1023px) {
+      /* tablas → tarjetas apiladas */
+      .scroll { overflow-x: visible; }
+      .t-vit, .t-ej { min-width: 0; }
+      table, thead, tbody, tr, td { display: block; width: 100%; box-sizing: border-box; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      .td { border-bottom: 0; padding: 0; }
+      td[data-l]::before { content: attr(data-l); display: block; font-size: 12px; font-weight: 600; color: #56635f; margin-bottom: 4px; }
+
+      /* signos vitales: parámetro arriba, pre/post lado a lado, criterio al pie */
+      .t-vit tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid #edf1ef; }
+      .t-vit tr:last-child { border-bottom: 0; }
+      .t-vit .c-param, .t-vit .c-crit { grid-column: 1 / -1; }
+      .t-vit .c-crit { order: 3; }
+      .t-vit .c-param { font-size: 15px; }
+
+      /* ejercicios: una tarjeta por ejercicio */
+      .t-ej tr { display: flex; flex-direction: column; gap: 8px; padding: 14px 12px; margin-bottom: 10px; border: 1px solid #e1e6e4; border-radius: 12px; background: #fbfcfc; }
+      .t-ej tr:last-child { margin-bottom: 0; }
+      .t-ej .c-nom-td { font-size: 15px; }
+      .ejec { font-size: 13px; }
+      .t-ej .dosis::before, .t-ej .ejec::before { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+      .logro { width: 100%; gap: 8px; }
+      .lg { flex: 1; min-height: 44px; font-size: 14px; }
+    }
+
+    /* ===== Teléfono: sin desborde, filas convertidas en tarjetas ===== */
+    @media (max-width: 767px) {
+      :host { padding: 16px 12px 24px; }
+      .pagina { gap: 14px; }
+      .titulo { font-size: 22px; }
+      .fecha { width: 100%; }
+      .cab { align-items: stretch; }
+      .card { padding: 16px; gap: 14px; }
+      .card.compacta { padding: 16px; }
+      .dosif { padding: 14px; }
+      .dosif-txt { flex-basis: 100%; }
+      .pildoras { width: 100%; }
+      .pil { flex: 1; min-height: 44px; }
+      .lateral { grid-template-columns: 1fr; }
+
+      .eva-rej { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .band { min-height: 44px; }
+      .rej2 { grid-template-columns: 1fr; }
+      .acciones { flex-direction: column-reverse; align-items: stretch; }
+      .acciones .btn { justify-content: center; width: 100%; box-sizing: border-box; }
+    }
   `,
 })
 export class SesionesPageComponent implements OnInit {

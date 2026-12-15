@@ -96,7 +96,7 @@ interface DiaVista {
           </div>
           <button type="button" class="btn" (click)="abrirSincronizar()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg>
-            Sincronizar con el teléfono
+            <span>Sincronizar<span class="largo"> con el teléfono</span></span>
           </button>
           <button type="button" class="btn primario" (click)="abrirForm()">+ Agendar hora</button>
         </div>
@@ -191,7 +191,7 @@ interface DiaVista {
               </div>
             </section>
           } @else if (seleccionada(); as c) {
-            <section class="card" aria-labelledby="det-h">
+            <section class="card" id="detalle" aria-labelledby="det-h">
               <div class="fila-t ini">
                 <div class="col2">
                   <span class="hint">{{ fechaDetalle(c) }}</span>
@@ -468,6 +468,53 @@ interface DiaVista {
     .panel-pie { padding: 16px 24px 20px; border-top: 1px solid #e1e6e4; display: flex; flex-direction: column; gap: 10px; background: #fff; }
     .resumen-f { background: #f7f9f8; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
     .fila8 { display: flex; gap: 8px; }
+
+    /* Tablet: el calendario ocupa todo el ancho y la columna lateral va debajo en dos columnas */
+    @media (max-width: 1023px) {
+      .grid:not(.g-dia) { grid-template-columns: 48px repeat(6, minmax(84px, 1fr)) !important; min-width: 0; }
+      .ev { padding: 4px 6px; margin: 2px; }
+      .ev-n { font-size: 12px; }
+      .lado { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: start; }
+    }
+
+    /* Teléfono */
+    @media (max-width: 768px) {
+      :host { padding: 20px 16px; }
+      h1 { font-size: 24px; }
+      .pagina { gap: 14px; }
+      .cab { align-items: stretch; }
+      .acciones { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; }
+      .acciones > :nth-child(1) { grid-column: span 1; }
+      .acciones > :nth-child(2) { grid-column: span 4; }
+      .acciones > :nth-child(3) { grid-column: span 1; }
+      .acciones > :nth-child(4) { grid-column: 1 / -1; }
+      .acciones > :nth-child(5) { grid-column: span 3; }
+      .acciones > :nth-child(6) { grid-column: span 3; }
+      .acciones .btn { padding: 0 10px; }
+      .largo { display: none; }
+      .vista { width: 100%; }
+      .vista button { flex: 1; min-height: 44px; }
+      .leyenda { gap: 6px 12px; }
+      .tabs { gap: 4px; }
+      .tab { min-height: 56px; border-radius: 10px; }
+      .grid-wrap { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+      .grid.g-dia { min-width: 0; }
+      .ev.fila { flex-wrap: wrap; }
+      .card { padding: 16px; }
+      .lado { display: flex; align-items: stretch; }
+      .chip { min-height: 44px; }
+      .cerrar, .cerrar.sm { width: 44px; height: 44px; }
+      .btn.peq { min-height: 44px; }
+      .conf { min-height: 36px; padding: 4px 8px; }
+      .dias6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .horas4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      /* Panel de sincronizar: pantalla completa (si no, quedaría debajo del calendario) */
+      .card.sync { position: fixed; inset: 0; z-index: 50; border: none; border-radius: 0; overflow-y: auto; padding: 20px 16px 32px; }
+      /* Ventana de agendar: pantalla completa */
+      .panel { width: 100%; box-shadow: none; }
+      .panel-cab, .panel-cuerpo { padding-left: 16px; padding-right: 16px; }
+      .panel-pie { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+    }
   `,
 })
 export class AgendaPageComponent implements OnInit {
@@ -547,7 +594,7 @@ export class AgendaPageComponent implements OnInit {
 
   protected readonly visibles = computed(() => {
     if (this.vista() === 'semana') return this.dias();
-    const d = this.dias().find((x) => mismoDia(x.fecha, this.diaSel()));
+    const d = this.dias().find((x) => mismoDia(x.fecha, this.diaSel())) ?? this.dias()[0];
     return d ? [d] : [];
   });
 
@@ -593,6 +640,8 @@ export class AgendaPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // En teléfono la vista por defecto es la del día (la semana completa no cabe).
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) this.vista.set('dia');
     void this.store.cargarSemana();
     void this.store.cargarPacientes();
     this.ajustarDuracion();
@@ -665,6 +714,9 @@ export class AgendaPageComponent implements OnInit {
   protected seleccionar(id: string): void {
     this.selId.set(id);
     this.syncAbierto.set(false);
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) {
+      setTimeout(() => document.getElementById('detalle')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   }
 
   protected cambiar(id: string, estado: string): void {

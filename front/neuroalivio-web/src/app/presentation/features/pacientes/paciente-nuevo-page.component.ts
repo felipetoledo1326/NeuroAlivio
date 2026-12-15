@@ -327,6 +327,24 @@ const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.
 
     .error { background: var(--na-error-bg); color: var(--na-error-fg); padding: 8px 12px 8px 28px; border-radius: 10px; margin: 0; }
     .aviso, .alerta { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 8px 12px; border-radius: 10px; margin: 0; font-size: 13px; }
+
+    @media (max-width: 1100px) {
+      .lateral { position: static; flex-basis: 100%; }
+    }
+    @media (max-width: 768px) {
+      :host { contain: inline-size; padding: 20px 16px; }
+      .pagina, .cuerpo, .form { gap: 16px; }
+      .card { padding: 16px; }
+      h1 { font-size: 22px; }
+      .chk { min-height: 44px; align-items: center; }
+      .chk.arriba { align-items: flex-start; padding: 6px 0; }
+    }
+    @media (max-width: 640px) {
+      .pie { flex-direction: column-reverse; }
+      .pie .btn { width: 100%; justify-content: center; }
+      .acciones .btn { flex: 1 1 100%; justify-content: center; }
+      .op { flex: 1 1 calc(50% - 6px); }
+    }
   `,
 })
 export class PacienteNuevoPageComponent implements OnInit {

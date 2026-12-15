@@ -43,7 +43,7 @@ import { PacientesStore } from '@application/state';
             <tbody>
               @for (p of store.pacientes(); track p.id) {
                 <tr>
-                  <td class="td">
+                  <td class="td td-pac">
                     <a class="pac" [routerLink]="[p.id]">
                       <span class="avatar">{{ iniciales(p.nombreCompleto) }}</span>
                       <span class="pac-txt">
@@ -52,9 +52,9 @@ import { PacientesStore } from '@application/state';
                       </span>
                     </a>
                   </td>
-                  <td class="td">{{ p.prevision || '—' }}</td>
-                  <td class="td">{{ p.telefono || '—' }}</td>
-                  <td class="td"><span class="chip">{{ estado(p.estado) }}</span></td>
+                  <td class="td" data-label="Previsión">{{ p.prevision || '—' }}</td>
+                  <td class="td" data-label="Teléfono">{{ p.telefono || '—' }}</td>
+                  <td class="td" data-label="Estado"><span class="chip">{{ estado(p.estado) }}</span></td>
                 </tr>
               }
             </tbody>
@@ -88,6 +88,24 @@ import { PacientesStore } from '@application/state';
     .pac-n { font-weight: 600; }
     .pac-d { font-size: 12px; color: #56635f; }
     .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e3f1ef; color: #0a4f49; }
+
+    @media (max-width: 768px) {
+      :host { contain: inline-size; padding: 20px 16px; }
+      .pagina { gap: 18px; }
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 24px; }
+      .cab .btn { width: 100%; justify-content: center; }
+      .card { padding: 16px; }
+      table { min-width: 0; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; }
+      tr { border: 1px solid #edf1ef; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+      .td { border-bottom: 0; padding: 6px 0; }
+      .td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #f3f6f4; }
+      .td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 600; color: #56635f; text-transform: uppercase; letter-spacing: .04em; }
+      .td-pac { padding-bottom: 10px; }
+    }
   `,
 })
 export class PacientesListaPageComponent implements OnInit {

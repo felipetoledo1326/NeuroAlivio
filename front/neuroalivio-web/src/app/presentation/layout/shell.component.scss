@@ -117,11 +117,13 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .shell {
     flex-direction: column;
+    flex-wrap: nowrap;
   }
   .contenido {
+    flex: 1 1 auto;
     padding-bottom: var(--na-barra-inferior-alto);
   }
   .menu {
@@ -132,6 +134,8 @@
     top: auto;
     width: 100%;
     height: var(--na-barra-inferior-alto);
+    min-height: 0;
+    align-self: auto;
     flex-direction: row;
     padding: 0;
     gap: 0;

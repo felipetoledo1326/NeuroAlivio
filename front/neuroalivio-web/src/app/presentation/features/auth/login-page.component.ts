@@ -79,6 +79,11 @@ import { ButtonComponent } from '../../shared/button.component';
     .qr { display: block; margin: 0 auto 8px; width: 200px; height: 200px; }
     .codigos { columns: 2; font-family: monospace; padding-left: 20px; }
     form { display: grid; gap: 8px; }
+    @media (max-width: 480px) {
+      .login { margin: 5vh 12px; padding: 20px 16px; }
+      .qr { max-width: 100%; height: auto; aspect-ratio: 1; }
+      .codigos { columns: 1; }
+    }
   `,
 })
 export class LoginPageComponent {

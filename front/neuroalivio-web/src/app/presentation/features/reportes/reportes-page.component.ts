@@ -49,18 +49,18 @@ const centros = (n: number): number[] =>
             <tbody>
               @for (f of store.cohorte(); track f.pacienteId) {
                 <tr [class.sel]="store.reporte()?.pacienteId === f.pacienteId">
-                  <td class="td"><button type="button" class="lnk" [attr.aria-pressed]="store.reporte()?.pacienteId === f.pacienteId" (click)="store.abrirPaciente(f.pacienteId)">{{ f.nombre }}</button></td>
-                  <td class="td"><span class="prog" [class]="'prog ' + claseProg(f.programa)">{{ f.programa }}</span></td>
-                  <td class="td">{{ f.semana }} de {{ duracion(f.pacienteId) }}</td>
-                  <td class="td">{{ f.sesionesRealizadas }} / {{ f.sesionesProgramadas }}</td>
-                  <td class="td fuerte">{{ f.adherencia === null ? '—' : (f.adherencia * 100 | number: '1.0-0') + '%' }}</td>
-                  <td class="td">{{ f.sppbInicial ?? '—' }} → {{ f.sppbActual ?? '—' }}</td>
-                  <td class="td">
+                  <td class="td" data-l="Paciente"><button type="button" class="lnk" [attr.aria-pressed]="store.reporte()?.pacienteId === f.pacienteId" (click)="store.abrirPaciente(f.pacienteId)">{{ f.nombre }}</button></td>
+                  <td class="td" data-l="Programa"><span class="prog" [class]="'prog ' + claseProg(f.programa)">{{ f.programa }}</span></td>
+                  <td class="td" data-l="Semana">{{ f.semana }} de {{ duracion(f.pacienteId) }}</td>
+                  <td class="td" data-l="Asistencia">{{ f.sesionesRealizadas }} / {{ f.sesionesProgramadas }}</td>
+                  <td class="td fuerte" data-l="Adherencia">{{ f.adherencia === null ? '—' : (f.adherencia * 100 | number: '1.0-0') + '%' }}</td>
+                  <td class="td" data-l="SPPB">{{ f.sppbInicial ?? '—' }} → {{ f.sppbActual ?? '—' }}</td>
+                  <td class="td" data-l="TUG">
                     @if (f.tugInicial !== null && f.tugActual !== null) {
                       {{ f.tugInicial | number: '1.1-1' }} → {{ f.tugActual | number: '1.1-1' }} s
                     } @else { — }
                   </td>
-                  <td class="td"><span class="est" [class.ok]="f.estado !== 'Vigilar'">{{ f.estado }}</span></td>
+                  <td class="td" data-l="Estado"><span class="est" [class.ok]="f.estado !== 'Vigilar'">{{ f.estado }}</span></td>
                 </tr>
               }
             </tbody>
@@ -219,32 +219,32 @@ const centros = (n: number): number[] =>
                 <thead><tr><th class="th">Prueba</th><th class="th">Inicial</th><th class="th">Última</th><th class="th">Cambio</th><th class="th">Interpretación</th></tr></thead>
                 <tbody>
                   <tr>
-                    <td class="td fuerte">SPPB</td>
-                    <td class="td gris">{{ r.sppb.inicial === null ? '—' : r.sppb.inicial + ' / 12' }}</td>
-                    <td class="td fuerte">{{ r.sppb.actual === null ? '—' : r.sppb.actual + ' / 12' }}</td>
-                    <td class="td fuerte" [class]="'td fuerte ' + (deltaSppb()?.tono ?? '')">{{ deltaSppb()?.txt ?? '—' }}</td>
-                    <td class="td interp">{{ interpSppb() }}</td>
+                    <td class="td fuerte" data-l="Prueba">SPPB</td>
+                    <td class="td gris" data-l="Inicial">{{ r.sppb.inicial === null ? '—' : r.sppb.inicial + ' / 12' }}</td>
+                    <td class="td fuerte" data-l="Última">{{ r.sppb.actual === null ? '—' : r.sppb.actual + ' / 12' }}</td>
+                    <td class="td fuerte" [class]="'td fuerte ' + (deltaSppb()?.tono ?? '')" data-l="Cambio">{{ deltaSppb()?.txt ?? '—' }}</td>
+                    <td class="td interp" data-l="Interpretación">{{ interpSppb() }}</td>
                   </tr>
                   <tr>
-                    <td class="td fuerte">Timed Up and Go</td>
-                    <td class="td gris">{{ tugInicial() === null ? '—' : (tugInicial() | number: '1.1-1') + ' s' }}</td>
-                    <td class="td fuerte">{{ tugActual() === null ? '—' : (tugActual() | number: '1.1-1') + ' s' }}</td>
-                    <td class="td fuerte" [class]="'td fuerte ' + (deltaTug()?.tono ?? '')">{{ deltaTug()?.corto ?? '—' }}</td>
-                    <td class="td interp">{{ interpTug() }}</td>
+                    <td class="td fuerte" data-l="Prueba">Timed Up and Go</td>
+                    <td class="td gris" data-l="Inicial">{{ tugInicial() === null ? '—' : (tugInicial() | number: '1.1-1') + ' s' }}</td>
+                    <td class="td fuerte" data-l="Última">{{ tugActual() === null ? '—' : (tugActual() | number: '1.1-1') + ' s' }}</td>
+                    <td class="td fuerte" [class]="'td fuerte ' + (deltaTug()?.tono ?? '')" data-l="Cambio">{{ deltaTug()?.corto ?? '—' }}</td>
+                    <td class="td interp" data-l="Interpretación">{{ interpTug() }}</td>
                   </tr>
                   <tr>
-                    <td class="td fuerte">Velocidad de marcha 6 m</td>
-                    <td class="td gris">{{ r.velocidadMarchaMs.inicial === null ? '—' : (r.velocidadMarchaMs.inicial | number: '1.2-2') + ' m/s' }}</td>
-                    <td class="td fuerte">{{ r.velocidadMarchaMs.actual === null ? '—' : (r.velocidadMarchaMs.actual | number: '1.2-2') + ' m/s' }}</td>
-                    <td class="td fuerte" [class]="'td fuerte ' + (deltaVel()?.tono ?? '')">{{ deltaVel()?.txt ?? '—' }}</td>
-                    <td class="td interp">Predice problemas de movilidad y caídas</td>
+                    <td class="td fuerte" data-l="Prueba">Velocidad de marcha 6 m</td>
+                    <td class="td gris" data-l="Inicial">{{ r.velocidadMarchaMs.inicial === null ? '—' : (r.velocidadMarchaMs.inicial | number: '1.2-2') + ' m/s' }}</td>
+                    <td class="td fuerte" data-l="Última">{{ r.velocidadMarchaMs.actual === null ? '—' : (r.velocidadMarchaMs.actual | number: '1.2-2') + ' m/s' }}</td>
+                    <td class="td fuerte" [class]="'td fuerte ' + (deltaVel()?.tono ?? '')" data-l="Cambio">{{ deltaVel()?.txt ?? '—' }}</td>
+                    <td class="td interp" data-l="Interpretación">Predice problemas de movilidad y caídas</td>
                   </tr>
                   <tr>
-                    <td class="td fuerte">Sit to Stand 30 s</td>
-                    <td class="td gris">{{ r.sitToStand.inicial === null ? '—' : r.sitToStand.inicial + ' reps' }}</td>
-                    <td class="td fuerte">{{ r.sitToStand.actual === null ? '—' : r.sitToStand.actual + ' reps' }}</td>
-                    <td class="td fuerte" [class]="'td fuerte ' + (deltaSts()?.tono ?? '')">{{ deltaSts()?.txt ?? '—' }}</td>
-                    <td class="td interp">Fuerza de extremidad inferior</td>
+                    <td class="td fuerte" data-l="Prueba">Sit to Stand 30 s</td>
+                    <td class="td gris" data-l="Inicial">{{ r.sitToStand.inicial === null ? '—' : r.sitToStand.inicial + ' reps' }}</td>
+                    <td class="td fuerte" data-l="Última">{{ r.sitToStand.actual === null ? '—' : r.sitToStand.actual + ' reps' }}</td>
+                    <td class="td fuerte" [class]="'td fuerte ' + (deltaSts()?.tono ?? '')" data-l="Cambio">{{ deltaSts()?.txt ?? '—' }}</td>
+                    <td class="td interp" data-l="Interpretación">Fuerza de extremidad inferior</td>
                   </tr>
                 </tbody>
               </table>
@@ -318,6 +318,51 @@ const centros = (n: number): number[] =>
     .bloque-t { display: flex; justify-content: space-between; font-size: 14px; }
     .pista { height: 10px; border-radius: 5px; background: #e8ecea; display: block; }
     .relleno { display: block; height: 10px; border-radius: 5px; }
+    .fig svg { display: block; width: 100%; height: auto; }
+    :host { min-width: 0; }
+    .card, .reporte, .graficos, .fig { min-width: 0; }
+
+    /* Tablet: dos gráficos por fila cuando caben */
+    @media (max-width: 1024px) {
+      .graficos { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+    }
+
+    /* Teléfono */
+    @media (max-width: 640px) {
+      :host { padding: 20px 16px; }
+      .pagina { gap: 18px; }
+      h1 { font-size: 24px; }
+      .periodo { width: 100%; }
+      .pill { flex: 1 1 auto; min-height: 44px; }
+      .card { padding: 16px; }
+      .botones { width: 100%; }
+      .botones .btn { flex: 1 1 100%; }
+      .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .kpi { padding: 14px; }
+      .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      .kpi-n { font-size: 22px; }
+      .graficos { gap: 14px; }
+      .fig svg text { font-size: 14px; }
+      .scroll { overflow-x: visible; }
+
+      /* Tablas como tarjetas apiladas */
+      .t-coh, .t-ev { min-width: 0; }
+      .t-coh thead, .t-ev thead { display: none; }
+      .t-coh, .t-coh tbody, .t-ev, .t-ev tbody { display: block; }
+      .t-coh tr, .t-ev tr { border: 1px solid #e1e6e4; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+      .t-coh tr.sel { border-color: #0f6b63; }
+      .t-coh tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+      .t-coh td { display: block; border: 0; padding: 0; min-width: 0; }
+      .t-coh td:first-child { grid-column: 1 / -1; }
+      .t-coh td:not(:first-child)::before { content: attr(data-l); display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #56635f; margin-bottom: 2px; }
+      .lnk { min-height: 44px; font-size: 16px; text-align: left; }
+      .t-ev tr { display: flex; flex-direction: column; gap: 6px; }
+      .t-ev td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 0; }
+      .t-ev td::before { content: attr(data-l); color: #56635f; font-weight: 400; font-size: 13px; flex: none; }
+      .t-ev td:first-child { font-size: 15px; padding-bottom: 4px; border-bottom: 1px solid #edf1ef; }
+      .t-ev td:first-child::before { content: none; }
+      .t-ev td.interp { flex-direction: column; gap: 2px; }
+    }
   `,
 })
 export class ReportesPageComponent implements OnInit {

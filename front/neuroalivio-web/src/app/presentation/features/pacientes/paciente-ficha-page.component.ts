@@ -30,6 +30,7 @@ const BLOQUES: { clave: string; etiqueta: string; color: string }[] = [
   imports: [RouterLink, DatePipe, DecimalPipe],
   template: `
     <div class="pagina">
+      <a class="volver" routerLink="/pacientes">← Pacientes</a>
       <section class="lista" aria-labelledby="lista-h">
         <div class="lista-t">
           <h2 id="lista-h">Pacientes</h2>
@@ -185,14 +186,14 @@ const BLOQUES: { clave: string; etiqueta: string; color: string }[] = [
               </div>
               <div class="scroll">
                 <table>
-                  <thead><tr><th class="th">Prueba</th><th class="th">Inicial</th><th class="th">Última</th><th class="th">Referencia</th></tr></thead>
+                  <thead><tr><th class="th">Prueba</th><th class="th">Inicial</th><th class="th">Última</th><th class="th col-ref">Referencia</th></tr></thead>
                   <tbody>
                     @for (r of filas(f); track r.prueba) {
                       <tr>
-                        <td class="td">{{ r.prueba }}</td>
+                        <td class="td">{{ r.prueba }}@if (r.ref) { <span class="ref-m">{{ r.ref }}</span> }</td>
                         <td class="td" style="color: #56635f">{{ r.inicial }}</td>
                         <td class="td" style="font-weight: 600" [style.color]="r.color">{{ r.actual }}</td>
-                        <td class="td ref">{{ r.ref }}</td>
+                        <td class="td ref col-ref">{{ r.ref }}</td>
                       </tr>
                     }
                   </tbody>
@@ -354,11 +355,44 @@ const BLOQUES: { clave: string; etiqueta: string; color: string }[] = [
     .barra6-i { display: block; height: 6px; border-radius: 3px; }
     .pct { font-size: 13px; font-weight: 600; }
     .obs { font-size: 14px; line-height: 1.5; }
+    .volver { display: none; flex: 1 1 100%; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: none; }
+    .ref-m { display: none; font-size: 12px; color: #56635f; }
     .espera { border-color: #f2c99a; background: #fffaf3; }
     .auto { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
     .auto-fila { display: flex; flex-wrap: wrap; gap: 12px; }
     .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
     .auto-fila .campo { flex: 1 1 160px; }
+    @media (max-width: 1100px) {
+      /* sin espacio para la columna lateral: se navega desde la lista de pacientes */
+      .lista { display: none; }
+      .volver { display: inline-flex; }
+      .der { flex-basis: 100%; }
+    }
+    @media (max-width: 768px) {
+      :host { contain: inline-size; padding: 12px 16px 20px; }
+      .pagina { gap: 8px; }
+      .cab { padding: 16px; gap: 14px; }
+      .cab-i { gap: 12px; flex-wrap: nowrap; align-items: flex-start; }
+      .av { width: 52px; height: 52px; font-size: 18px; flex: none; }
+      .cab-n h1 { font-size: 22px; overflow-wrap: anywhere; }
+      .acc { width: 100%; }
+      .acc .btn { flex: 1 1 calc(50% - 5px); justify-content: center; }
+      .acc .btn.primario { flex-basis: 100%; order: -1; }
+      .card { padding: 16px; }
+      .c422 { flex-basis: 100%; }
+      .obj { min-height: 44px; align-items: center; }
+      .ses-b { padding: 12px; gap: 8px 10px; }
+      .ses-n { width: auto; flex: 1 1 auto; }
+      .ses-o { flex-basis: 100%; }
+      .ses-v { margin-left: auto; }
+    }
+    @media (max-width: 640px) {
+      .col-ref { display: none; }
+      .ref-m { display: block; margin-top: 2px; }
+      .td { padding: 10px 6px; }
+      .th { padding: 8px 6px; }
+      .td:nth-child(2), .td:nth-child(3) { white-space: nowrap; }
+    }
     .campo input, .campo select, .campo textarea { font-weight: 400; font-size: 14px; padding: 8px 12px; border: 1px solid #d3dad7; border-radius: 10px; background: #fff; }
   `,
 })

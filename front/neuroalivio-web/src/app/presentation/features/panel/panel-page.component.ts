@@ -117,7 +117,7 @@ import { PanelStore } from '@application/state';
                 <tbody>
                   @for (x of p.pacientes; track x.id) {
                     <tr>
-                      <td class="td">
+                      <td class="td td-pac">
                         <a class="pac" [routerLink]="['/pacientes', x.id]">
                           <span class="avatar">{{ iniciales(x.nombre) }}</span>
                           <span class="pac-txt">
@@ -126,9 +126,9 @@ import { PanelStore } from '@application/state';
                           </span>
                         </a>
                       </td>
-                      <td class="td"><span class="prog" [class]="'prog ' + claseProg(x.programa)">{{ x.programa }}</span></td>
-                      <td class="td">{{ x.semana }} de {{ x.duracionCiclo }}</td>
-                      <td class="td">
+                      <td class="td" data-label="Programa"><span class="prog" [class]="'prog ' + claseProg(x.programa)">{{ x.programa }}</span></td>
+                      <td class="td" data-label="Semana">{{ x.semana }} de {{ x.duracionCiclo }}</td>
+                      <td class="td" data-label="Adherencia">
                         @if (x.adherencia !== null) {
                           <span class="adh">
                             <span class="adh-n">{{ x.adherencia * 100 | number: '1.0-0' }}%</span>
@@ -138,8 +138,8 @@ import { PanelStore } from '@application/state';
                           —
                         }
                       </td>
-                      <td class="td">{{ x.sppbInicial ?? '—' }} → {{ x.sppbActual ?? '—' }}</td>
-                      <td class="td ult">{{ x.ultimaSesion ? (x.ultimaSesion | date: 'd MMM') : '—' }}</td>
+                      <td class="td" data-label="SPPB">{{ x.sppbInicial ?? '—' }} → {{ x.sppbActual ?? '—' }}</td>
+                      <td class="td ult" data-label="Última sesión">{{ x.ultimaSesion ? (x.ultimaSesion | date: 'd MMM') : '—' }}</td>
                     </tr>
                   }
                 </tbody>
@@ -210,6 +210,38 @@ import { PanelStore } from '@application/state';
     .adh-n { font-size: 13px; font-weight: 600; }
     .barra { height: 6px; border-radius: 3px; background: #e8ecea; display: block; }
     .barra-i { display: block; height: 6px; border-radius: 3px; background: #0f6b63; }
+
+    @media (max-width: 1024px) {
+      .col-izq { flex-basis: 260px; }
+    }
+    @media (max-width: 768px) {
+      /* evita que el ancho mínimo de la tabla ensanche el contenedor */
+      :host { contain: inline-size; padding: 20px 16px; }
+      .pagina { gap: 18px; }
+      .col-izq, .tabla-card { flex: 1 1 100%; }
+      .cols { gap: 18px; }
+    }
+    @media (max-width: 640px) {
+      h1 { font-size: 24px; }
+      .acciones { width: 100%; }
+      .acciones .btn { flex: 1 1 calc(50% - 5px); justify-content: center; }
+      .acciones .btn.primario { flex-basis: 100%; order: -1; }
+      .resumen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .kpi { padding: 14px 16px; }
+      .kpi-n { font-size: 26px; }
+      .card { padding: 16px; }
+      .cita { padding: 10px; }
+      /* tabla de pacientes como tarjetas apiladas */
+      table { min-width: 0; }
+      thead { display: none; }
+      table, tbody, tr, td { display: block; }
+      tr { border: 1px solid #edf1ef; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+      .td { border-bottom: 0; padding: 6px 0; }
+      .td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #f3f6f4; }
+      .td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 600; color: #56635f; text-transform: uppercase; letter-spacing: .04em; }
+      .td-pac { padding-bottom: 10px; }
+      .adh { width: 140px; }
+    }
   `,
 })
 export class PanelPageComponent implements OnInit {

@@ -173,14 +173,14 @@ const ROLES: { rol: string; ayuda: string; permisos: [string, 'ok' | 'ver' | 'no
                 <button type="button" class="btn" aria-disabled="true" title="Aún sin efecto">Invitar persona</button>
               </div>
               <div class="scroll">
-                <table style="min-width: 520px">
+                <table class="t-permisos" style="min-width: 520px">
                   <thead><tr><th class="th">Rol</th><th class="th">Agenda</th><th class="th">Ficha y sesiones</th><th class="th">Reportes</th><th class="th">Configuración</th></tr></thead>
                   <tbody>
                     @for (r of roles; track r.rol) {
                       <tr>
                         <td class="td"><span style="font-weight: 600">{{ r.rol }}</span><br /><span class="hint">{{ r.ayuda }}</span></td>
                         @for (p of r.permisos; track $index) {
-                          <td class="td"><span class="pill" [class.ver]="p[1] === 'ver'" [class.no]="p[1] === 'no'">{{ p[0] }}</span></td>
+                          <td class="td" [attr.data-label]="etiquetasPermisos[$index]"><span class="pill" [class.ver]="p[1] === 'ver'" [class.no]="p[1] === 'no'">{{ p[0] }}</span></td>
                         }
                       </tr>
                     }
@@ -278,13 +278,13 @@ const ROLES: { rol: string; ayuda: string; permisos: [string, 'ok' | 'ver' | 'no
               <h2 id="s5" class="h2">Umbrales de alerta</h2>
               <span class="hint">El sistema los usa para mostrar alertas en la sesión, el panel y los reportes. Valores por defecto tomados de la guía Vivifrail y tus fichas.</span>
               <div class="scroll">
-                <table style="min-width: 560px">
+                <table class="t-umbrales" style="min-width: 560px">
                   <thead><tr><th class="th">Indicador</th><th class="th" style="width: 160px">Valor</th><th class="th">Qué hace el sistema</th></tr></thead>
                   <tbody>
                     @for (f of umbrales; track f.titulo) {
                       <tr>
                         <td class="td" style="font-weight: 600">{{ f.titulo }}</td>
-                        <td class="td"><input class="inp" type="text" [attr.aria-label]="f.titulo" [disabled]="!puedeEditar()" [value]="formatoUmbral(f)" (change)="cambiarUmbral(f, $event)" /></td>
+                        <td class="td val-td"><input class="inp" type="text" [attr.aria-label]="f.titulo" [disabled]="!puedeEditar()" [value]="formatoUmbral(f)" (change)="cambiarUmbral(f, $event)" /></td>
                         <td class="td hint" style="font-size: 13px">{{ f.descripcion }}</td>
                       </tr>
                     }
@@ -424,6 +424,39 @@ const ROLES: { rol: string; ayuda: string; permisos: [string, 'ok' | 'ver' | 'no
     .logo-app { width: 52px; height: 52px; border-radius: 14px; background: #0f6b63; color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--na-fuente-titulo); font-weight: 700; font-size: 22px; flex-shrink: 0; }
     .instalar-txt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 240px; }
     .qr { flex-basis: 100%; width: 160px; height: 160px; }
+    /* Responsivo: los contenedores flex no deben crecer por el ancho mínimo de sus tablas. */
+    :host { max-width: 100vw; }
+    .pagina, .cuerpo, .secciones, .card, .cab, .cab-txt { min-width: 0; max-width: 100%; }
+    .scroll { max-width: 100%; }
+    .snbar { max-width: 100%; box-sizing: border-box; }
+    @media (max-width: 1024px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      /* Tablas → tarjetas apiladas */
+      .t-permisos, .t-umbrales { min-width: 0 !important; }
+      .t-permisos thead, .t-umbrales thead { display: none; }
+      .t-permisos, .t-permisos tbody, .t-permisos tr, .t-permisos td,
+      .t-umbrales, .t-umbrales tbody, .t-umbrales tr, .t-umbrales td { display: block; width: auto !important; }
+      .t-permisos tr, .t-umbrales tr { border: 1px solid #edf1ef; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+      .t-permisos .td, .t-umbrales .td { border-bottom: 0; padding: 4px 0; }
+      .t-permisos td[data-label] { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .t-permisos td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 600; color: #56635f; }
+      :host { padding: 20px 16px; }
+      h1 { font-size: 24px; }
+      .card { padding: 16px; gap: 16px; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .cab { align-items: stretch; }
+      .cab > .btn, .cab .btn.guardar { width: 100%; }
+      .fila-t { align-items: stretch; }
+      .persona { flex-wrap: wrap; }
+      .dia { flex: 1 1 calc(25% - 6px); min-width: 0; }
+      .btn { width: 100%; }
+      .logo-fila .btn { width: auto; }
+      .instalar .btn { width: 100%; }
+      .inp.min { width: 100%; }
+      .qr { width: 140px; height: 140px; }
+    }
   `,
 })
 export class ConfiguracionPageComponent implements OnInit {
@@ -435,6 +468,7 @@ export class ConfiguracionPageComponent implements OnInit {
   protected readonly programas = PROGRAMAS;
   protected readonly umbrales = UMBRALES;
   protected readonly roles = ROLES;
+  protected readonly etiquetasPermisos = ['Agenda', 'Ficha y sesiones', 'Reportes', 'Configuración'];
   protected readonly modalidades: Op[] = [
     { v: 'ConsultaYDomicilio', t: 'Consulta y domicilio' },
     { v: 'SoloConsulta', t: 'Solo consulta' },
