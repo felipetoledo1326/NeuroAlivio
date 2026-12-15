@@ -57,6 +57,38 @@ public class PanelReportesTests
         await Assert.ThrowsAsync<Common.ValidacionException>(() => s.PorPacienteAsync(p.Id, "anio"));
     }
 
+    private static Cita Pasada(Mundo m, Paciente p, int diasAtras, EstadoConfirmacion e) => new()
+    {
+        PacienteId = p.Id, Paciente = p, Tipo = TipoCita.SesionSupervisada, Confirmacion = e,
+        Inicio = m.Ahora.AddDays(-diasAtras), Fin = m.Ahora.AddDays(-diasAtras).AddHours(1)
+    };
+
+    private static Task<PanelDto> Panel(Mundo m) =>
+        new PanelService(m.PacienteRepo, m.CitaRepo, m.ConfigRepo, m.UmbralRepo, m.Usuario, m.Reloj).ObtenerAsync();
+
+    [Fact]
+    public async Task Alerta_de_inasistencias_seguidas_al_llegar_al_umbral()
+    {
+        var m = new Mundo(); var p = ConEvaluaciones(m);
+        m.Citas.Add(Pasada(m, p, 9, EstadoConfirmacion.Asistio));
+        m.Citas.Add(Pasada(m, p, 5, EstadoConfirmacion.NoAsistio));
+        Assert.DoesNotContain((await Panel(m)).Alertas, a => a.Titulo.Contains("inasistencias"));   // 1 < umbral 2
+        m.Citas.Add(Pasada(m, p, 2, EstadoConfirmacion.NoAsistio));
+        var alerta = Assert.Single((await Panel(m)).Alertas, a => a.Titulo.Contains("2 inasistencias seguidas"));
+        Assert.Equal("alta", alerta.Severidad);
+        Assert.Equal(p.Id, alerta.PacienteId);
+    }
+
+    [Fact]
+    public async Task Asistir_despues_de_faltar_desactiva_la_alerta()
+    {
+        var m = new Mundo(); var p = ConEvaluaciones(m);
+        m.Citas.Add(Pasada(m, p, 6, EstadoConfirmacion.NoAsistio));
+        m.Citas.Add(Pasada(m, p, 4, EstadoConfirmacion.NoAsistio));
+        m.Citas.Add(Pasada(m, p, 2, EstadoConfirmacion.Asistio));
+        Assert.DoesNotContain((await Panel(m)).Alertas, a => a.Titulo.Contains("inasistencias"));
+    }
+
     [Fact]
     public async Task Panel_cuenta_pacientes_alertas_y_agenda_de_hoy()
     {

@@ -68,7 +68,7 @@ dotnet run --project src/NeuroAlivio.Api --launch-profile http   # http://localh
 | Auth | `POST /api/auth/login` | anónimo |
 | Pacientes | `GET /api/pacientes` (paginado) · `POST /api/pacientes` (ingreso: ficha, antecedentes, evaluaciones, SPPB y programa Vivifrail propuesto) · `GET /api/pacientes/{id}` (ficha) · `PUT /api/pacientes/objetivos/{id}` | Administrador, Kinesiólogo |
 | Sesión | `GET /api/pacientes/{id}/sesion/preparar` (semana, n.º de sesión, dosificación sugerida, ejercicios del plan) · `POST /api/sesiones` (idempotente por `id`; una bandera roja o PA sobre el umbral suspende la sesión; `avanzaSemana` mueve el plan) | Administrador, Kinesiólogo |
-| Panel | `GET /api/panel` | Administrador, Kinesiólogo |
+| Panel | `GET /api/panel` (incluye alerta de inasistencias seguidas: «No asistió» consecutivas ≥ umbral, por defecto 2) | Administrador, Kinesiólogo |
 | Reportes | `GET /api/reportes/cohorte` · `GET /api/reportes/pacientes/{id}?periodo=mes\|todo` | Administrador, Kinesiólogo |
 | Agenda | `GET /api/agenda?fecha=` · `GET /api/agenda/semana?desde=` · `GET /api/agenda/pacientes?busqueda=` (id, nombre e iniciales, hasta 50; sin datos clínicos) · `POST /api/agenda` (repetición semanal; rechaza solapes; máximo 8 h por cita) · `PUT /api/agenda/{id}/confirmacion` | todos los autenticados (Recepción sin datos clínicos) |
 | Configuración | `GET /api/configuracion` · `PUT /api/configuracion` · `PUT /api/configuracion/umbrales/{clave}` | GET: autenticados · PUT: Administrador |

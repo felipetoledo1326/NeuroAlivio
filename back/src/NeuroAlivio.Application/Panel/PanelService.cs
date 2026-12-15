@@ -40,6 +40,9 @@ public sealed class PanelService(
             return new PanelAgendaDto(c.Id, p.Id, ZonaHoraria.ALocal(c.Inicio).ToString("HH:mm"), p.NombreCompleto, c.Tipo.ToString(), detalle);
         }).ToList();
 
+        var asistencia = (await citas.ListarAsistenciaAsync(lista.Select(p => p.Id).ToList(), ahora, ct))
+            .GroupBy(c => c.PacienteId!.Value).ToDictionary(g => g.Key, g => CalculoInasistencias.Seguidas(g));
+
         var filas = new List<PanelPacienteDto>();
         var alertas = new List<PanelAlertaDto>();
         var logros4 = new List<decimal>();
@@ -58,7 +61,7 @@ public sealed class PanelService(
                 plan.Etiqueta(), plan.SemanaActual, plan.DuracionCicloSemanas, CalculoAdherencia.Promedio(propias),
                 evals.FirstOrDefault()?.SppbTotal, evals.Count > 0 ? evals[^1].SppbTotal : null,
                 propias.Count == 0 ? null : propias.Max(s => s.Fecha).FechaLocal()));
-            alertas.AddRange(ConstructorAlertas.Para(p, cfg, u));
+            alertas.AddRange(ConstructorAlertas.Para(p, cfg, u, asistencia.GetValueOrDefault(p.Id)));
         }
 
         var proxima = citasHoy.Where(c => c.Inicio >= ahora).OrderBy(c => c.Inicio).FirstOrDefault();

@@ -38,6 +38,8 @@ public interface ICitaRepository
     Task<IReadOnlyList<Cita>> ListarPorRangoAsync(DateTimeOffset desde, DateTimeOffset hasta, CancellationToken ct = default);
     /// <summary>Citas no canceladas que se solapan con el intervalo (para detectar conflictos de agenda).</summary>
     Task<bool> ExisteSolapeAsync(DateTimeOffset inicio, DateTimeOffset fin, Guid? excluirCitaId, CancellationToken ct = default);
+    /// <summary>Citas ya marcadas «Asistió» o «No asistió» (anteriores a <paramref name="hasta"/>) de los pacientes indicados.</summary>
+    Task<IReadOnlyList<Cita>> ListarAsistenciaAsync(IReadOnlyCollection<Guid> pacienteIds, DateTimeOffset hasta, CancellationToken ct = default);
     Task AgregarAsync(Cita cita, CancellationToken ct = default);
 }
 

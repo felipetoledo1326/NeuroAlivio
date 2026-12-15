@@ -5,10 +5,10 @@ using NeuroAlivio.Domain.Rules;
 
 namespace NeuroAlivio.Application.Panel;
 
-/// <summary>Alertas activas por paciente para el panel (adherencia, fármacos a vigilar, reevaluación, sesión suspendida).</summary>
+/// <summary>Alertas activas por paciente para el panel (adherencia, inasistencias seguidas, fármacos a vigilar, reevaluación, sesión suspendida).</summary>
 public static class ConstructorAlertas
 {
-    public static IReadOnlyList<PanelAlertaDto> Para(Paciente p, ConfiguracionConsulta cfg, Umbrales u)
+    public static IReadOnlyList<PanelAlertaDto> Para(Paciente p, ConfiguracionConsulta cfg, Umbrales u, int inasistenciasSeguidas = 0)
     {
         var l = new List<PanelAlertaDto>();
         var plan = p.PlanVigente();
@@ -22,6 +22,9 @@ public static class ConstructorAlertas
             var extra = cfg.AccionBajaAdherencia == AccionBajaAdherencia.SugerirMantener ? $" Se mantiene la dosificación en semana {plan.SemanaActual}." : "";
             l.Add(new(p.Id, $"{p.NombreCompleto} · adherencia baja en semana {sem}", $"Completó el {Math.Round(logro * 100)}% de los ejercicios.{extra}", "alta"));
         }
+
+        if (inasistenciasSeguidas >= u.Inasistencias)
+            l.Add(new(p.Id, $"{p.NombreCompleto} · {inasistenciasSeguidas} inasistencias seguidas", "No asistió a sus últimas citas. Contactar al paciente o a su cuidador para retomar el programa.", "alta"));
 
         var a = p.Antecedente;
         if (a?.UsaHipotensores == true) l.Add(new(p.Id, $"{p.NombreCompleto} · usa hipotensores", "Vigilar mareo ortostático al ponerse de pie.", "alta"));

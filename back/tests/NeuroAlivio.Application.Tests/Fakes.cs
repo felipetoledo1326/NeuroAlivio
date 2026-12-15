@@ -82,6 +82,9 @@ public sealed class Mundo
             Task.FromResult<IReadOnlyList<Cita>>(m.Citas.Where(c => c.Inicio >= d && c.Inicio < h).OrderBy(c => c.Inicio).ToList());
         public Task<bool> ExisteSolapeAsync(DateTimeOffset i, DateTimeOffset f, Guid? excluir, CancellationToken ct = default) =>
             Task.FromResult(m.Citas.Any(c => c.Confirmacion != EstadoConfirmacion.Cancelada && c.Id != excluir && c.Inicio < f && c.Fin > i));
+        public Task<IReadOnlyList<Cita>> ListarAsistenciaAsync(IReadOnlyCollection<Guid> ids, DateTimeOffset hasta, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Cita>>(m.Citas.Where(c => c.PacienteId is { } id && ids.Contains(id) && c.Inicio < hasta
+                && c.Confirmacion is EstadoConfirmacion.Asistio or EstadoConfirmacion.NoAsistio).ToList());
         public Task AgregarAsync(Cita c, CancellationToken ct = default) { m.Citas.Add(c); return Task.CompletedTask; }
     }
 

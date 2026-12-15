@@ -76,6 +76,10 @@ public sealed class CitaRepository(NeuroAlivioDbContext db) : ICitaRepository
         db.Citas.AnyAsync(c => c.Confirmacion != EstadoConfirmacion.Cancelada && c.Id != excluirCitaId
             && c.Inicio < fin && c.Fin > inicio, ct);
 
+    public async Task<IReadOnlyList<Cita>> ListarAsistenciaAsync(IReadOnlyCollection<Guid> pacienteIds, DateTimeOffset hasta, CancellationToken ct = default) =>
+        await db.Citas.AsNoTracking().Where(c => c.PacienteId != null && pacienteIds.Contains(c.PacienteId.Value) && c.Inicio < hasta
+            && (c.Confirmacion == EstadoConfirmacion.Asistio || c.Confirmacion == EstadoConfirmacion.NoAsistio)).ToListAsync(ct);
+
     public async Task AgregarAsync(Cita cita, CancellationToken ct = default) => await db.Citas.AddAsync(cita, ct);
 }
 
