@@ -9,3 +9,5 @@ export * from './umbral-alerta';
 export * from './catalogo-ejercicio';
 export * from './usuario';
 export * from './panel';
+export * from './ingreso';
+export * from './ficha';

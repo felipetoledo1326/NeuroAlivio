@@ -6,3 +6,5 @@ export * from './obtener-agenda-del-dia.use-case';
 export * from './generar-reporte-avance.use-case';
 export * from './iniciar-sesion.use-case';
 export * from './obtener-panel.use-case';
+export * from './registrar-ingreso.use-case';
+export * from './obtener-ficha.use-case';
