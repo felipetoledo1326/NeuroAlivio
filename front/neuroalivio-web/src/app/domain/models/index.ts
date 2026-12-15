@@ -11,3 +11,4 @@ export * from './usuario';
 export * from './panel';
 export * from './ingreso';
 export * from './ficha';
+export * from './reporte';
