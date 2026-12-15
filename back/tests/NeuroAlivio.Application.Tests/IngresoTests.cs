@@ -6,7 +6,7 @@ namespace NeuroAlivio.Application.Tests;
 
 public class IngresoTests
 {
-    private static IngresoPacienteService Servicio(Mundo m) => new(m.PacienteRepo, m.ConfigRepo, m.Uow, new NuevoPacienteValidator(), m.Usuario, m.Reloj);
+    private static IngresoPacienteService Servicio(Mundo m) => new(m.PacienteRepo, m.ConfigRepo, m.Uow, new NuevoPacienteValidator(), new AutorizacionMedicaValidator(), m.Usuario, m.Reloj);
 
     private static NuevoPacienteDto Dto(
         string rut = "12345678-5", bool sincope = false, int pj = 1, int st = 1, int td = 1, int marcha = 2, int silla = 1,
@@ -16,6 +16,54 @@ public class IngresoTests
         new EvaluacionMedicaIngresoDto(false, sincope, false, false, false, false, null),
         new EvaluacionFuncionalIngresoDto(pj, st, td, marcha, silla, seg6m, tug, 6, 6, "Tendón rotuliano derecho", false),
         new PlanIngresoDto(new DateOnly(2026, 12, 16), 2, bloque, null, ["Levantarse sin apoyo", "Dolor ≤ 3/10"]), consent);
+
+    private static AutorizacionMedicaDto Autorizacion(string medico = "Dra. Soto", string bloque = "Ninguno") =>
+        new(medico, "Sin contraindicaciones", new PlanIngresoDto(new DateOnly(2026, 12, 20), 2, bloque, null, ["Caminar sin apoyo"]));
+
+    [Fact]
+    public async Task Autorizacion_medica_saca_al_paciente_de_espera_y_crea_el_plan()
+    {
+        var m = new Mundo();
+        var ingreso = await Servicio(m).RegistrarAsync(Dto(sincope: true));
+        Assert.Equal("EnEspera", ingreso.Estado);
+        Assert.Null(ingreso.PlanId);
+
+        var r = await Servicio(m).AutorizarAsync(ingreso.PacienteId, Autorizacion());
+
+        Assert.NotNull(r);
+        Assert.Equal("EnTratamiento", r!.Estado);
+        Assert.NotNull(r.PlanId);
+        Assert.Equal("B", r.Programa);
+        var p = Assert.Single(m.Pacientes);
+        Assert.Single(p.Planes);
+        Assert.Equal(2, p.EvaluacionesMedicas.Count);   // se conserva la evaluación con contraindicación como historial
+        Assert.Contains("Dra. Soto", p.EvaluacionesMedicas.Last().Observaciones);
+    }
+
+    [Fact]
+    public async Task Autorizar_a_un_paciente_que_no_esta_en_espera_falla()
+    {
+        var m = new Mundo();
+        var ingreso = await Servicio(m).RegistrarAsync(Dto());   // EnTratamiento
+        await Assert.ThrowsAsync<ValidacionException>(() => Servicio(m).AutorizarAsync(ingreso.PacienteId, Autorizacion()));
+        Assert.Single(m.Pacientes[0].Planes);
+    }
+
+    [Fact]
+    public async Task Autorizacion_exige_medico_y_respeta_la_configuracion()
+    {
+        var m = new Mundo();
+        var ingreso = await Servicio(m).RegistrarAsync(Dto(sincope: true));
+        await Assert.ThrowsAsync<ValidacionException>(() => Servicio(m).AutorizarAsync(ingreso.PacienteId, Autorizacion(medico: " ")));
+        m.Config.ProgramasHabilitados.Remove(ProgramaVivifrail.B);
+        await Assert.ThrowsAsync<ValidacionException>(() => Servicio(m).AutorizarAsync(ingreso.PacienteId, Autorizacion()));
+        Assert.Equal(EstadoPaciente.EnEspera, m.Pacientes[0].Estado);   // un rechazo no cambia el estado
+        Assert.Empty(m.Pacientes[0].Planes);
+    }
+
+    [Fact]
+    public async Task Autorizar_paciente_inexistente_devuelve_null()
+        => Assert.Null(await Servicio(new Mundo()).AutorizarAsync(Guid.NewGuid(), Autorizacion()));
 
     [Fact]
     public async Task Clasifica_B_mas_E_y_crea_el_plan_con_objetivos()

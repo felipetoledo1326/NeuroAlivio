@@ -53,6 +53,13 @@ export interface NuevoPaciente {
   consentimiento: boolean;
 }
 
+/** Autorización médica de un paciente en espera: quién autoriza y el plan que se inicia. */
+export interface AutorizacionMedica {
+  medicoAutoriza: string;
+  observaciones: string | null;
+  plan: NuevoPaciente['plan'];
+}
+
 export interface IngresoResultado {
   pacienteId: string;
   planId: string | null;

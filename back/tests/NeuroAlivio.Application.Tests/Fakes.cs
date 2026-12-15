@@ -64,6 +64,8 @@ public sealed class Mundo
         private IEnumerable<Paciente> Alcance(string? k) => m.Pacientes.Where(p => k is null || p.KinesiologoId == k);
         public Task<Paciente?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default) => Task.FromResult(m.Pacientes.FirstOrDefault(p => p.Id == id));
         public Task<Paciente?> ObtenerFichaAsync(Guid id, string? k, CancellationToken ct = default) => Task.FromResult(Alcance(k).FirstOrDefault(p => p.Id == id));
+        public void AgregarAutorizacion(EvaluacionMedicaPrevia e, PlanTratamiento pl) { }
+        public Task<Paciente?> ObtenerParaModificarAsync(Guid id, string? k, CancellationToken ct = default) => Task.FromResult(Alcance(k).FirstOrDefault(p => p.Id == id));
         public Task<Pagina<Paciente>> ListarAsync(int pagina, int tamano, string? b, string? k, CancellationToken ct = default)
         {
             var q = Alcance(k).Where(p => b is null || p.NombreCompleto.Contains(b)).OrderBy(p => p.NombreCompleto).ToList();

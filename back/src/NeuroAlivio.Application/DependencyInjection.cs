@@ -15,6 +15,7 @@ public static class DependencyInjection
     {
         services.AddScoped<IValidator<ListarPacientesConsulta>, ListarPacientesValidator>();
         services.AddScoped<IValidator<NuevoPacienteDto>, NuevoPacienteValidator>();
+        services.AddScoped<IValidator<AutorizacionMedicaDto>, AutorizacionMedicaValidator>();
         services.AddScoped<IValidator<CitaDto>, CitaValidator>();
         services.AddScoped<IValidator<RegistrarSesionDto>, RegistrarSesionValidator>();
         services.AddScoped<IValidator<ConfiguracionDto>, ConfiguracionValidator>();

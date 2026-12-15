@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, si
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { FichaStore, PacientesStore } from '@application/state';
-import { EvaluacionResumen, PacienteFicha } from '@domain/index';
+import { BloqueAdicional, EvaluacionResumen, PacienteFicha } from '@domain/index';
 
 interface FilaEval {
   prueba: string;
@@ -93,6 +93,56 @@ const BLOQUES: { clave: string; etiqueta: string; color: string }[] = [
               }
             </div>
           </header>
+
+          @if (f.estado === 'EnEspera') {
+            <section class="card espera" aria-labelledby="esp-h">
+              <h2 id="esp-h" class="h2">En espera de autorización médica</h2>
+              <p class="mini13">
+                La evaluación médica previa tuvo contraindicaciones, por eso no tiene plan de tratamiento ni puede registrar sesiones.
+                Cuando cuente con la autorización del médico, regístrala aquí para iniciar su programa.
+              </p>
+              @if (!formAbierto()) {
+                <div><button type="button" class="btn primario" (click)="formAbierto.set(true)">Registrar autorización médica</button></div>
+              } @else {
+                <form class="auto" (submit)="autorizar($event, f.id)">
+                  <label class="campo">Médico que autoriza
+                    <input name="medico" [value]="aMedico()" (input)="aMedico.set($any($event.target).value)" />
+                  </label>
+                  <label class="campo">Observaciones (opcional)
+                    <textarea name="obs" rows="2" [value]="aObs()" (input)="aObs.set($any($event.target).value)"></textarea>
+                  </label>
+                  <div class="auto-fila">
+                    <label class="campo">Inicio del plan
+                      <input type="date" name="inicio" [value]="aInicio()" (input)="aInicio.set($any($event.target).value)" />
+                    </label>
+                    <label class="campo">Sesiones por semana
+                      <input type="number" name="ses" min="1" max="5" [value]="aSesiones()" (input)="aSesiones.set(+$any($event.target).value)" />
+                    </label>
+                    <label class="campo">Bloque adicional
+                      <select name="bloque" [value]="aBloque()" (change)="aBloque.set($any($event.target).value)">
+                        <option value="Ninguno">Ninguno</option>
+                        <option value="Isometricos">Isométricos (tendinopatía)</option>
+                        <option value="Otro">Otro</option>
+                      </select>
+                    </label>
+                  </div>
+                  @if (aBloque() === 'Otro') {
+                    <label class="campo">Descripción del bloque
+                      <input name="bloqueDesc" [value]="aBloqueDesc()" (input)="aBloqueDesc.set($any($event.target).value)" />
+                    </label>
+                  }
+                  <label class="campo">Objetivos del tratamiento (uno por línea)
+                    <textarea name="obj" rows="3" [value]="aObjetivos()" (input)="aObjetivos.set($any($event.target).value)"></textarea>
+                  </label>
+                  @for (e of store.erroresAutorizacion(); track e) { <p class="error" role="alert">{{ e }}</p> }
+                  <div class="acc">
+                    <button type="submit" class="btn primario" [disabled]="store.autorizando()">Autorizar e iniciar plan</button>
+                    <button type="button" class="btn" (click)="formAbierto.set(false)">Cancelar</button>
+                  </div>
+                </form>
+              }
+            </section>
+          }
 
           <div class="fila">
             <section class="card c422" aria-labelledby="ant-h">
@@ -304,6 +354,12 @@ const BLOQUES: { clave: string; etiqueta: string; color: string }[] = [
     .barra6-i { display: block; height: 6px; border-radius: 3px; }
     .pct { font-size: 13px; font-weight: 600; }
     .obs { font-size: 14px; line-height: 1.5; }
+    .espera { border-color: #f2c99a; background: #fffaf3; }
+    .auto { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+    .auto-fila { display: flex; flex-wrap: wrap; gap: 12px; }
+    .campo { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+    .auto-fila .campo { flex: 1 1 160px; }
+    .campo input, .campo select, .campo textarea { font-weight: 400; font-size: 14px; padding: 8px 12px; border: 1px solid #d3dad7; border-radius: 10px; background: #fff; }
   `,
 })
 export class PacienteFichaPageComponent implements OnInit {
@@ -314,6 +370,35 @@ export class PacienteFichaPageComponent implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly busqueda = signal('');
+
+  // Autorización médica (paciente en espera)
+  protected readonly formAbierto = signal(false);
+  protected readonly aMedico = signal('');
+  protected readonly aObs = signal('');
+  protected readonly aInicio = signal(new Date().toISOString().slice(0, 10));
+  protected readonly aSesiones = signal(2);
+  protected readonly aBloque = signal<BloqueAdicional>('Ninguno');
+  protected readonly aBloqueDesc = signal('');
+  protected readonly aObjetivos = signal('');
+
+  protected async autorizar(ev: Event, pacienteId: string): Promise<void> {
+    ev.preventDefault();
+    const ok = await this.store.autorizar(pacienteId, {
+      medicoAutoriza: this.aMedico(),
+      observaciones: this.aObs().trim() || null,
+      plan: {
+        fechaInicio: this.aInicio(),
+        sesionesPorSemana: this.aSesiones(),
+        bloqueAdicional: this.aBloque(),
+        bloqueAdicionalDescripcion: this.aBloque() === 'Otro' ? this.aBloqueDesc().trim() : null,
+        objetivos: this.aObjetivos().split('\n').map((t) => t.trim()).filter(Boolean),
+      },
+    });
+    if (ok) {
+      this.formAbierto.set(false);
+      void this.lista.cargar(1, 50);
+    }
+  }
   private readonly expandidas = signal<Set<number>>(new Set([0]));
 
   protected readonly filtrados = computed(() => {

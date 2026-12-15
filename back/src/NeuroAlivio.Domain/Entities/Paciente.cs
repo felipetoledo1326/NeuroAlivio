@@ -39,4 +39,16 @@ public class Paciente : EntidadClinica
     {
         if (evaluacion.TieneContraindicaciones) Estado = EstadoPaciente.EnEspera;
     }
+
+    /// <summary>
+    /// Registra la autorización médica de un paciente en espera: la nueva evaluación no debe tener contraindicaciones.
+    /// Las evaluaciones previas se conservan como historial.
+    /// </summary>
+    public void AutorizarMedicamente(EvaluacionMedicaPrevia evaluacion)
+    {
+        if (Estado != EstadoPaciente.EnEspera) throw new InvalidOperationException("El paciente no está en espera.");
+        if (evaluacion.TieneContraindicaciones) throw new InvalidOperationException("La autorización no puede tener contraindicaciones.");
+        EvaluacionesMedicas.Add(evaluacion);
+        Estado = EstadoPaciente.EnTratamiento;
+    }
 }

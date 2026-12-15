@@ -24,6 +24,11 @@ public class PacientesController(IPacienteAppService servicio, IIngresoPacienteS
         return CreatedAtAction(nameof(Ficha), new { id = r.PacienteId }, r);
     }
 
+    /// <summary>Autorización médica de un paciente en espera: lo pasa a tratamiento y crea su plan.</summary>
+    [HttpPost("{id:guid}/autorizacion-medica")]
+    public async Task<ActionResult<IngresoResultadoDto>> Autorizar(Guid id, AutorizacionMedicaDto dto, CancellationToken ct) =>
+        await ingreso.AutorizarAsync(id, dto, ct) is { } r ? r : NotFound();
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PacienteFichaDto>> Ficha(Guid id, CancellationToken ct) =>
         await servicio.ObtenerFichaAsync(id, ct) is { } f ? f : NotFound();

@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { ErrorValidacion, IngresoResultado, NuevoPaciente, ObjetivoPlan, Paciente, PacienteFicha, PacienteRepository, Pagina } from '@domain/index';
+import { Observable, firstValueFrom } from 'rxjs';
+import { AutorizacionMedica, ErrorValidacion, IngresoResultado, NuevoPaciente, ObjetivoPlan, Paciente, PacienteFicha, PacienteRepository, Pagina } from '@domain/index';
 import { PacienteDto, PaginaDto } from '../dtos/paciente.dto';
 import { paginaPacientesDesdeDto } from '../mappers/paciente.mapper';
 import { apiUrl } from './api-url';
@@ -19,9 +19,19 @@ export class PacienteHttpRepository extends PacienteRepository {
   }
 
   async registrarIngreso(nuevo: NuevoPaciente): Promise<IngresoResultado> {
+    // El contrato del back (NuevoPacienteDto) coincide con el modelo de dominio.
+    return this.enviar(() => this.http.post<IngresoResultado>(apiUrl('/pacientes'), nuevo));
+  }
+
+  async autorizarMedicamente(pacienteId: string, autorizacion: AutorizacionMedica): Promise<IngresoResultado> {
+    return this.enviar(() =>
+      this.http.post<IngresoResultado>(apiUrl(`/pacientes/${pacienteId}/autorizacion-medica`), autorizacion),
+    );
+  }
+
+  private async enviar(peticion: () => Observable<IngresoResultado>): Promise<IngresoResultado> {
     try {
-      // El contrato del back (NuevoPacienteDto) coincide con el modelo de dominio.
-      return await firstValueFrom(this.http.post<IngresoResultado>(apiUrl('/pacientes'), nuevo));
+      return await firstValueFrom(peticion());
     } catch (e) {
       if (e instanceof HttpErrorResponse && e.status === 400) {
         const errores = (e.error?.errors ?? {}) as Record<string, string[]>;

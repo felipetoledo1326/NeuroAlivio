@@ -15,7 +15,7 @@ namespace NeuroAlivio.Application.Pacientes;
 /// </summary>
 public sealed class IngresoPacienteService(
     IPacienteRepository pacientes, IConfiguracionRepository configuracion, IUnidadDeTrabajo uow,
-    IValidator<NuevoPacienteDto> validador, IUsuarioActual usuario, IReloj reloj) : IIngresoPacienteService
+    IValidator<NuevoPacienteDto> validador, IValidator<AutorizacionMedicaDto> validadorAutorizacion, IUsuarioActual usuario, IReloj reloj) : IIngresoPacienteService
 {
     public async Task<IngresoResultadoDto> RegistrarAsync(NuevoPacienteDto dto, CancellationToken ct = default)
     {
@@ -70,23 +70,9 @@ public sealed class IngresoPacienteService(
             motivo = "La evaluación médica previa tiene contraindicaciones: el paciente queda en espera hasta contar con autorización médica.";
         else
         {
-            // Lo que la consulta tiene habilitado (Configuración) condiciona el plan.
-            if (!cfg.ProgramasHabilitados.Contains(clasificacion.Programa))
-                throw Extensiones.Error("programa", $"El programa {clasificacion.Programa} no está habilitado en la configuración de la consulta.");
-            if (dto.Plan.BloqueAdicional == "Isometricos" && !cfg.IsometricosHabilitados)
-                throw Extensiones.Error("plan.bloqueAdicional", "Los ejercicios isométricos no están habilitados en la configuración de la consulta.");
-            componenteE = clasificacion.ComponenteE && cfg.ComponenteEHabilitado;
-            var plan = new PlanTratamiento
-            {
-                Programa = clasificacion.Programa, ComponenteE = componenteE,
-                DuracionCicloSemanas = cfg.DuracionCicloSemanas, SesionesSupervisadasPorSemana = dto.Plan.SesionesPorSemana,
-                SemanaActual = 1, FechaInicio = dto.Plan.FechaInicio,
-                BloqueIsometricosTendinopatia = dto.Plan.BloqueAdicional == "Isometricos",
-                BloqueAdicionalDescripcion = dto.Plan.BloqueAdicional == "Otro" ? dto.Plan.BloqueAdicionalDescripcion : null,
-            };
-            foreach (var t in (dto.Plan.Objetivos ?? []).Where(t => !string.IsNullOrWhiteSpace(t)))
-                plan.Objetivos.Add(new ObjetivoTratamiento { Texto = t.Trim() });
+            var plan = CrearPlan(clasificacion, cfg, dto.Plan);
             paciente.Planes.Add(plan);
+            componenteE = plan.ComponenteE;
             planId = plan.Id;
         }
 
@@ -94,5 +80,50 @@ public sealed class IngresoPacienteService(
         await uow.GuardarCambiosAsync(ct);
         return new IngresoResultadoDto(paciente.Id, planId, paciente.Estado.ToString(), funcional.SppbTotal,
             clasificacion.Programa.ToString(), componenteE, motivo);
+    }
+    public async Task<IngresoResultadoDto?> AutorizarAsync(Guid pacienteId, AutorizacionMedicaDto dto, CancellationToken ct = default)
+    {
+        await validadorAutorizacion.ValidarOLanzarAsync(dto, ct);
+        var paciente = await pacientes.ObtenerParaModificarAsync(pacienteId, usuario.AlcanceKinesiologoId, ct);
+        if (paciente is null) return null;
+        if (paciente.Estado != EstadoPaciente.EnEspera) throw Extensiones.Error("paciente", "El paciente no está en espera.");
+        var funcional = paciente.EvaluacionesFuncionales.Where(e => e.Tipo == TipoEvaluacion.Ingreso).OrderByDescending(e => e.Fecha).FirstOrDefault()
+            ?? throw Extensiones.Error("paciente", "El paciente no tiene evaluación funcional de ingreso.");
+
+        var cfg = await configuracion.ObtenerAsync(ct);
+        var clasificacion = ClasificadorVivifrail.Clasificar(funcional.SppbTotal, paciente.Antecedente?.MinutosCaminaSinAyuda ?? 0, funcional.CriteriosRiesgo);
+        var medica = new EvaluacionMedicaPrevia
+        {
+            Fecha = DateOnly.FromDateTime(reloj.Ahora.DateTime),
+            Observaciones = $"Autorización médica: {dto.MedicoAutoriza.Trim()}." + (string.IsNullOrWhiteSpace(dto.Observaciones) ? "" : " " + dto.Observaciones.Trim()),
+        };
+        var plan = CrearPlan(clasificacion, cfg, dto.Plan);   // valida contra la configuración antes de cambiar el estado
+        paciente.AutorizarMedicamente(medica);
+        paciente.Planes.Add(plan);
+        medica.PacienteId = plan.PacienteId = paciente.Id;
+        pacientes.AgregarAutorizacion(medica, plan);
+        await uow.GuardarCambiosAsync(ct);
+        return new IngresoResultadoDto(paciente.Id, plan.Id, paciente.Estado.ToString(), funcional.SppbTotal,
+            clasificacion.Programa.ToString(), plan.ComponenteE, null);
+    }
+
+    private static PlanTratamiento CrearPlan(ResultadoVivifrail clasificacion, ConfiguracionConsulta cfg, PlanIngresoDto dtoPlan)
+    {
+        // Lo que la consulta tiene habilitado (Configuración) condiciona el plan.
+        if (!cfg.ProgramasHabilitados.Contains(clasificacion.Programa))
+            throw Extensiones.Error("programa", $"El programa {clasificacion.Programa} no está habilitado en la configuración de la consulta.");
+        if (dtoPlan.BloqueAdicional == "Isometricos" && !cfg.IsometricosHabilitados)
+            throw Extensiones.Error("plan.bloqueAdicional", "Los ejercicios isométricos no están habilitados en la configuración de la consulta.");
+        var plan = new PlanTratamiento
+        {
+            Programa = clasificacion.Programa, ComponenteE = clasificacion.ComponenteE && cfg.ComponenteEHabilitado,
+            DuracionCicloSemanas = cfg.DuracionCicloSemanas, SesionesSupervisadasPorSemana = dtoPlan.SesionesPorSemana,
+            SemanaActual = 1, FechaInicio = dtoPlan.FechaInicio,
+            BloqueIsometricosTendinopatia = dtoPlan.BloqueAdicional == "Isometricos",
+            BloqueAdicionalDescripcion = dtoPlan.BloqueAdicional == "Otro" ? dtoPlan.BloqueAdicionalDescripcion : null,
+        };
+        foreach (var t in (dtoPlan.Objetivos ?? []).Where(t => !string.IsNullOrWhiteSpace(t)))
+            plan.Objetivos.Add(new ObjetivoTratamiento { Texto = t.Trim() });
+        return plan;
     }
 }

@@ -18,11 +18,15 @@ public interface IPacienteRepository
     Task<Paciente?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default);
     /// <summary>Ficha completa con antecedentes, evaluaciones, planes (y objetivos) y sesiones (con registros y ejercicios).</summary>
     Task<Paciente?> ObtenerFichaAsync(Guid id, string? soloDeKinesiologoId, CancellationToken ct = default);
+    /// <summary>Paciente con seguimiento de cambios, evaluaciones y planes, para modificarlo (p. ej. autorización médica).</summary>
+    Task<Paciente?> ObtenerParaModificarAsync(Guid id, string? soloDeKinesiologoId, CancellationToken ct = default);
     Task<Pagina<Paciente>> ListarAsync(int pagina, int tamano, string? busqueda, string? soloDeKinesiologoId, CancellationToken ct = default);
     /// <summary>Pacientes EnTratamiento con los mismos datos que la ficha, para panel y reportes.</summary>
     Task<IReadOnlyList<Paciente>> ListarEnProgramaAsync(string? soloDeKinesiologoId, CancellationToken ct = default);
     Task<bool> ExistePorRutAsync(string rutNormalizado, CancellationToken ct = default);
     Task AgregarAsync(Paciente paciente, CancellationToken ct = default);
+    /// <summary>Marca como nuevas la evaluación médica y el plan de una autorización (el paciente ya está rastreado).</summary>
+    void AgregarAutorizacion(EvaluacionMedicaPrevia evaluacion, PlanTratamiento plan);
 }
 
 public interface ISesionRepository

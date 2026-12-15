@@ -25,7 +25,11 @@ public sealed record NuevoPacienteDto(
 public sealed record IngresoResultadoDto(
     Guid PacienteId, Guid? PlanId, string Estado, int SppbTotal, string Programa, bool ComponenteE, string? Motivo);
 
+/// <summary>Autorización médica de un paciente que quedó en espera: quién autoriza y el plan a iniciar.</summary>
+public sealed record AutorizacionMedicaDto(string MedicoAutoriza, string? Observaciones, PlanIngresoDto Plan);
+
 public interface IIngresoPacienteService
 {
+    Task<IngresoResultadoDto?> AutorizarAsync(Guid pacienteId, AutorizacionMedicaDto dto, CancellationToken ct = default);
     Task<IngresoResultadoDto> RegistrarAsync(NuevoPacienteDto dto, CancellationToken ct = default);
 }

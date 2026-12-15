@@ -18,6 +18,17 @@ public sealed class PacienteRepository(NeuroAlivioDbContext db) : IPacienteRepos
     public Task<Paciente?> ObtenerFichaAsync(Guid id, string? soloDeKinesiologoId, CancellationToken ct = default) =>
         Alcance(Conjunto(), soloDeKinesiologoId).FirstOrDefaultAsync(p => p.Id == id, ct);
 
+    public void AgregarAutorizacion(EvaluacionMedicaPrevia evaluacion, PlanTratamiento plan)
+    {
+        // Con claves Guid generadas en el cliente, EF trata a los hijos de un padre ya rastreado como existentes (UPDATE).
+        db.Add(evaluacion);
+        db.Add(plan);
+    }
+
+    public Task<Paciente?> ObtenerParaModificarAsync(Guid id, string? soloDeKinesiologoId, CancellationToken ct = default) =>
+        Alcance(db.Pacientes.AsSplitQuery().Include(p => p.Antecedente).Include(p => p.EvaluacionesFuncionales).Include(p => p.Planes), soloDeKinesiologoId)
+            .FirstOrDefaultAsync(p => p.Id == id, ct);
+
     private IQueryable<Paciente> Conjunto() => db.Pacientes.AsNoTracking().AsSplitQuery()
         .Include(p => p.Antecedente)
         .Include(p => p.EvaluacionesMedicas)

@@ -46,3 +46,18 @@ public sealed class NuevoPacienteValidator : AbstractValidator<NuevoPacienteDto>
 
     private static bool Es<T>(string? v) where T : struct, Enum => Enum.TryParse<T>(v, true, out _);
 }
+
+public sealed class AutorizacionMedicaValidator : AbstractValidator<AutorizacionMedicaDto>
+{
+    private static readonly string[] Bloques = ["Ninguno", "Isometricos", "Otro"];
+
+    public AutorizacionMedicaValidator()
+    {
+        RuleFor(x => x.MedicoAutoriza).NotEmpty().WithMessage("Indica quién autoriza.").MaximumLength(200);
+        RuleFor(x => x.Observaciones).MaximumLength(1000);
+        RuleFor(x => x.Plan.SesionesPorSemana).InclusiveBetween(1, 5);
+        RuleFor(x => x.Plan.BloqueAdicional).Must(b => Bloques.Contains(b)).WithMessage("Bloque adicional inválido.");
+        RuleFor(x => x.Plan.BloqueAdicionalDescripcion).NotEmpty().When(x => x.Plan.BloqueAdicional == "Otro")
+            .WithMessage("Describe el bloque adicional.");
+    }
+}
