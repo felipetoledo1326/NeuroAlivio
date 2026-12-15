@@ -17,3 +17,14 @@ public sealed class ValidacionException(IReadOnlyDictionary<string, string[]> er
 {
     public IReadOnlyDictionary<string, string[]> Errores { get; } = errores;
 }
+
+public static class ValidacionExtensions
+{
+    public static async Task ValidarOLanzarAsync<T>(this FluentValidation.IValidator<T> validador, T instancia, CancellationToken ct)
+    {
+        var r = await validador.ValidateAsync(instancia, ct);
+        if (!r.IsValid)
+            throw new ValidacionException(r.Errors.GroupBy(e => e.PropertyName)
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray()));
+    }
+}

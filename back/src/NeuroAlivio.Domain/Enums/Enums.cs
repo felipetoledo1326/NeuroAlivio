@@ -9,8 +9,7 @@ public enum BloqueEjercicio { Isometrico = 1, Fuerza = 2, Cardiovascular = 3, Eq
 public enum Dosificacion { Mantener = 1, Avanzar = 2 }
 public enum BanderaRoja
 {
-    DolorToracico = 1, Sincope = 2, Disnea = 3, Mareo = 4, PaFueraDeRango = 5,
-    CaidaDuranteSesion = 6, DolorAgudo = 7, Otra = 99
+    DolorToracico = 1, Mareo = 2, Sincope = 3, Disnea = 4, PresionAlta = 5, CaidaReciente = 6, DolorArticular = 7
 }
 public enum EstadoSesion { Borrador = 1, Completada = 2, Suspendida = 3 }
 public enum EstadoLogro { NoRealizado = 0, Parcial = 1, Completo = 2 }

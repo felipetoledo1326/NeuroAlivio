@@ -53,3 +53,12 @@ public sealed class UmbralAlertaRepository(NeuroAlivioDbContext db) : IUmbralAle
     public async Task<IReadOnlyList<UmbralAlerta>> ListarAsync(CancellationToken ct = default) =>
         await db.Umbrales.AsNoTracking().OrderBy(u => u.Clave).ToListAsync(ct);
 }
+
+public sealed class PlanTratamientoRepository(NeuroAlivioDbContext db) : IPlanTratamientoRepository
+{
+    public Task<PlanTratamiento?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default) =>
+        db.Planes.FirstOrDefaultAsync(p => p.Id == id, ct);
+
+    public Task<PlanTratamiento?> ObtenerVigentePorPacienteAsync(Guid pacienteId, CancellationToken ct = default) =>
+        db.Planes.Where(p => p.PacienteId == pacienteId).OrderByDescending(p => p.FechaInicio).FirstOrDefaultAsync(ct);
+}

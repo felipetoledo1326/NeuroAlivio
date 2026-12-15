@@ -32,3 +32,9 @@ public interface IUmbralAlertaRepository
 {
     Task<IReadOnlyList<UmbralAlerta>> ListarAsync(CancellationToken ct = default);
 }
+
+public interface IPlanTratamientoRepository
+{
+    Task<PlanTratamiento?> ObtenerPorIdAsync(Guid id, CancellationToken ct = default);
+    Task<PlanTratamiento?> ObtenerVigentePorPacienteAsync(Guid pacienteId, CancellationToken ct = default);
+}

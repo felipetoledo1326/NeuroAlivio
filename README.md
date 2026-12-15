@@ -27,7 +27,6 @@ Desde `back/`:
 $p = "src/NeuroAlivio.Api"
 dotnet user-secrets set "ConnectionStrings:Default" "Server=(localdb)\MSSQLLocalDB;Database=NeuroAlivio;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true" --project $p
 dotnet user-secrets set "Jwt:Key" "<clave aleatoria de al menos 32 caracteres>" --project $p
-dotnet user-secrets set "Ical:Token" "<token aleatorio de al menos 16 caracteres>" --project $p
 # Administrador inicial (Belén Ignacia Campos Cáceres):
 dotnet user-secrets set "Seed:AdminEmail" "<correo>" --project $p
 dotnet user-secrets set "Seed:AdminPassword" "<contraseña de al menos 10 caracteres>" --project $p
@@ -59,7 +58,8 @@ dotnet run --project src/NeuroAlivio.Api --launch-profile http   # http://localh
 - Swagger (solo Desarrollo): <http://localhost:5080/swagger>
 - Health check: <http://localhost:5080/health>
 - `POST /api/auth/login` → JWT. `GET /api/pacientes` (paginado, roles Administrador/Kinesiologo).
-- `GET /api/agenda/ical/{token}` → `.ics` con tipo de cita e iniciales del paciente. Suscribir el calendario del teléfono con `http://<host>/api/agenda/ical/<Ical:Token>`.
+- `GET /api/agenda/ical-token` devuelve la URL de suscripción iCal **personal** del usuario conectado (`POST /api/agenda/ical-token/rotar` la regenera y deja inválida la anterior). `GET /api/agenda/ical/{token}` entrega el `.ics` con tipo de cita e iniciales del paciente. Para suscribir desde el teléfono, la API debe ser accesible desde él.
+- `GET/POST /api/agenda` (citas del día / crear, con repetición semanal hasta fin de ciclo) y `POST /api/sesiones` (idempotente por `id`, pensado para la cola offline del front).
 - Logs: consola y `logs/neuroalivio-AAAAMMDD.log`.
 
 ## Front
