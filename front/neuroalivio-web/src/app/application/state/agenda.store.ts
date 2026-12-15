@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Cita, CitaAgenda, ErrorValidacion, EstadoConfirmacion } from '@domain/index';
+import { Cita, CitaAgenda, ErrorValidacion, EstadoConfirmacion, PacienteAgenda } from '@domain/index';
 import { AgendarCita } from '../use-cases/agendar-cita.use-case';
 import { ObtenerAgendaDelDia } from '../use-cases/obtener-agenda-del-dia.use-case';
 import {
+  BuscarPacientesAgenda,
   CambiarConfirmacion,
   GestionarCalendarioTelefono,
   ObtenerAgendaSemana,
@@ -21,6 +22,7 @@ export class AgendaStore {
   private readonly agendarCita = inject(AgendarCita);
   private readonly cambiarConfirmacion = inject(CambiarConfirmacion);
   private readonly calendario = inject(GestionarCalendarioTelefono);
+  private readonly buscarPacientes = inject(BuscarPacientesAgenda);
 
   private readonly _citas = signal<Cita[]>([]);
   private readonly _semana = signal<CitaAgenda[]>([]);
@@ -28,6 +30,7 @@ export class AgendaStore {
   private readonly _cargando = signal(false);
   private readonly _error = signal<string | null>(null);
   private readonly _erroresCita = signal<string[]>([]);
+  private readonly _pacientes = signal<PacienteAgenda[]>([]);
   private readonly _urlIcal = signal<string | null>(null);
 
   readonly citas = this._citas.asReadonly();
@@ -36,6 +39,7 @@ export class AgendaStore {
   readonly cargando = this._cargando.asReadonly();
   readonly error = this._error.asReadonly();
   readonly erroresCita = this._erroresCita.asReadonly();
+  readonly pacientes = this._pacientes.asReadonly();
   readonly urlIcal = this._urlIcal.asReadonly();
 
   /** Los siete días de la semana mostrada, con sus citas ordenadas por hora. */
@@ -97,6 +101,14 @@ export class AgendaStore {
       this._semana.update((l) => l.map((c) => (c.id === id ? { ...c, confirmacion: estado } : c)));
     } catch {
       this._error.set('No se pudo cambiar la confirmación.');
+    }
+  }
+
+  async cargarPacientes(busqueda: string | null = null): Promise<void> {
+    try {
+      this._pacientes.set(await this.buscarPacientes.ejecutar(busqueda));
+    } catch {
+      this._error.set('No se pudo cargar la lista de pacientes.');
     }
   }
 

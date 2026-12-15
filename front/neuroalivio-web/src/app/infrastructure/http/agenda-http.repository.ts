@@ -6,6 +6,7 @@ import {
   Cita,
   CitaAgenda,
   ErrorValidacion,
+  PacienteAgenda,
   EstadoConfirmacion,
   TipoCita,
 } from '@domain/index';
@@ -36,6 +37,12 @@ export class AgendaHttpRepository extends AgendaRepository {
       inicio: new Date(d.inicio),
       fin: new Date(d.fin),
     }));
+  }
+
+  buscarPacientes(busqueda: string | null): Promise<PacienteAgenda[]> {
+    let params = new HttpParams();
+    if (busqueda) params = params.set('busqueda', busqueda);
+    return firstValueFrom(this.http.get<PacienteAgenda[]>(apiUrl('/agenda/pacientes'), { params }));
   }
 
   async crear(cita: Cita): Promise<Cita> {

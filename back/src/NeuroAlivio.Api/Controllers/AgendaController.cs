@@ -24,6 +24,11 @@ public class AgendaController(IAgendaAppService agenda, IAgendaIcalService ical,
         return agenda.ObtenerSemanaAsync(desde ?? lunes, ct);
     }
 
+    /// <summary>Pacientes para elegir al agendar. Accesible a Recepción: solo id, nombre e iniciales.</summary>
+    [HttpGet("pacientes"), Authorize]
+    public Task<IReadOnlyList<PacienteAgendaDto>> BuscarPacientes([FromQuery] string? busqueda, CancellationToken ct) =>
+        agenda.BuscarPacientesAsync(busqueda, ct);
+
     [HttpPut("{id:guid}/confirmacion"), Authorize]
     public async Task<ActionResult<CitaDto>> CambiarConfirmacion(Guid id, CambiarConfirmacionDto dto, CancellationToken ct) =>
         await agenda.CambiarConfirmacionAsync(id, dto.Estado, ct) is { } c ? c : NotFound();

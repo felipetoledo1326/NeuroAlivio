@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { AgendaRepository, CalendarioPort, CitaAgenda, EstadoConfirmacion } from '@domain/index';
+import { AgendaRepository, CalendarioPort, CitaAgenda, EstadoConfirmacion, PacienteAgenda } from '@domain/index';
 
 @Injectable({ providedIn: 'root' })
 export class ObtenerAgendaSemana {
@@ -29,5 +29,14 @@ export class GestionarCalendarioTelefono {
 
   rotarUrl(): Promise<string> {
     return this.calendario.rotarUrl();
+  }
+}
+
+@Injectable({ providedIn: 'root' })
+export class BuscarPacientesAgenda {
+  private readonly repo = inject(AgendaRepository);
+
+  ejecutar(busqueda: string | null = null): Promise<PacienteAgenda[]> {
+    return this.repo.buscarPacientes(busqueda);
   }
 }

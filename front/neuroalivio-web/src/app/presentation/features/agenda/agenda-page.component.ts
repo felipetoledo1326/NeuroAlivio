@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { DatePipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AgendaStore, AuthStore, PacientesStore } from '@application/state';
+import { AgendaStore, AuthStore } from '@application/state';
 import { Cita, EstadoConfirmacion, Rol, TipoCita } from '@domain/index';
 import { ButtonComponent } from '../../shared/button.component';
 import { CardComponent } from '../../shared/card.component';
@@ -76,7 +76,7 @@ const TEXTO_TIPO = Object.fromEntries(TIPOS.map((t) => [t.valor, t.texto]));
                 <label class="na-campo">Paciente
                   <select formControlName="pacienteId">
                     <option value="">— elegir —</option>
-                    @for (p of pacientes.pacientes(); track p.id) { <option [value]="p.id">{{ p.nombreCompleto }}</option> }
+                    @for (p of store.pacientes(); track p.id) { <option [value]="p.id">{{ p.nombre }}</option> }
                   </select>
                 </label>
               }
@@ -132,7 +132,6 @@ const TEXTO_TIPO = Object.fromEntries(TIPOS.map((t) => [t.valor, t.texto]));
 })
 export class AgendaPageComponent implements OnInit {
   protected readonly store = inject(AgendaStore);
-  protected readonly pacientes = inject(PacientesStore);
   private readonly auth = inject(AuthStore);
   private readonly fb = inject(FormBuilder).nonNullable;
 
@@ -166,7 +165,7 @@ export class AgendaPageComponent implements OnInit {
 
   ngOnInit(): void {
     void this.store.cargarSemana();
-    if (this.esClinico()) void this.pacientes.cargar(1, 100);
+    void this.store.cargarPacientes();
   }
 
   protected cambiar(id: string, estado: string): void {

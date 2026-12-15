@@ -8,7 +8,7 @@ namespace NeuroAlivio.Application.Tests;
 
 public class AgendaConfigTests
 {
-    private static AgendaAppService Agenda(Mundo m) => new(m.CitaRepo, m.PlanRepo, m.Uow, new CitaValidator(), m.Usuario);
+    private static AgendaAppService Agenda(Mundo m) => new(m.CitaRepo, m.PlanRepo, m.Uow, new CitaValidator(), m.Usuario, m.PacienteRepo);
 
     private static CitaDto Cita(Mundo m, Guid? paciente, string tipo = "SesionSupervisada", bool repite = false, int hora = 10) =>
         new(Guid.NewGuid(), paciente, tipo, new DateTimeOffset(2026, 3, 2, hora, 0, 0, TimeSpan.FromHours(-3)),
@@ -80,6 +80,44 @@ public class AgendaConfigTests
         Assert.Equal("Confirmada", (await s.CambiarConfirmacionAsync(c.Id, "Confirmada"))!.Confirmacion);
         Assert.Null(await s.CambiarConfirmacionAsync(Guid.NewGuid(), "Confirmada"));
         await Assert.ThrowsAsync<ValidacionException>(() => s.CambiarConfirmacionAsync(c.Id, "Quizas"));
+    }
+
+    [Theory]
+    [InlineData(480, true)]   // 8 h es el máximo permitido
+    [InlineData(481, false)]
+    [InlineData(6045, false)]
+    public async Task Duracion_maxima_de_una_cita(int minutos, bool valida)
+    {
+        var m = new Mundo(); var p = m.NuevoPaciente(); var s = Agenda(m);
+        var c = Cita(m, p.Id);
+        c = c with { Fin = c.Inicio.AddMinutes(minutos) };
+        if (valida) await s.CrearAsync(c);
+        else
+        {
+            var ex = await Assert.ThrowsAsync<ValidacionException>(() => s.CrearAsync(c));
+            Assert.Contains("no puede durar más de 8 horas", ex.Errores.Values.SelectMany(v => v).Single());
+        }
+    }
+
+    [Fact]
+    public async Task Busqueda_de_pacientes_para_agenda_solo_da_id_nombre_e_iniciales()
+    {
+        var m = new Mundo(); m.NuevoPaciente("Rosa Pérez"); m.NuevoPaciente("Luis Soto", rut: "5000001-K");
+        m.Usuario.EsAdministrador = false; m.Usuario.TieneAccesoClinico = false; // Recepción
+        var s = Agenda(m);
+        var todos = await s.BuscarPacientesAsync(null);
+        Assert.Equal(2, todos.Count);
+        var uno = Assert.Single(await s.BuscarPacientesAsync("Luis"));
+        Assert.Equal("L.S.", uno.Iniciales);
+    }
+
+    [Fact]
+    public async Task Kinesiologo_solo_busca_sus_pacientes_en_agenda()
+    {
+        var m = new Mundo(); m.NuevoPaciente("Rosa Pérez", kine: "kine-1"); m.NuevoPaciente("Luis Soto", rut: "5000001-K", kine: "otro");
+        m.Usuario.EsAdministrador = false; // Kinesiólogo con acceso clínico
+        var lista = await Agenda(m).BuscarPacientesAsync(null);
+        Assert.Equal("Rosa Pérez", Assert.Single(lista).Nombre);
     }
 
     private static ConfiguracionService Config(Mundo m) => new(m.ConfigRepo, m.UmbralRepo, m.Uow, new ConfiguracionValidator());

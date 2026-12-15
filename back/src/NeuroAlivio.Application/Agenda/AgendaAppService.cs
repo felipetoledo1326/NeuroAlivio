@@ -9,8 +9,14 @@ namespace NeuroAlivio.Application.Agenda;
 
 public sealed class AgendaAppService(
     ICitaRepository citas, IPlanTratamientoRepository planes, IUnidadDeTrabajo uow, IValidator<CitaDto> validador,
-    IUsuarioActual usuario) : IAgendaAppService
+    IUsuarioActual usuario, IPacienteRepository pacientes) : IAgendaAppService
 {
+    public async Task<IReadOnlyList<PacienteAgendaDto>> BuscarPacientesAsync(string? busqueda, CancellationToken ct = default)
+    {
+        var pagina = await pacientes.ListarAsync(1, 50, busqueda, usuario.AlcanceKinesiologoId, ct);
+        return pagina.Items.Select(p => new PacienteAgendaDto(p.Id, p.NombreCompleto, Iniciales.De(p.NombreCompleto))).ToList();
+    }
+
     public async Task<IReadOnlyList<CitaDto>> ObtenerDelDiaAsync(DateOnly fecha, CancellationToken ct = default)
     {
         var desde = ZonaHoraria.InicioDelDia(fecha);

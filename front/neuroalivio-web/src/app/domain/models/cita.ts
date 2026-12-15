@@ -31,3 +31,13 @@ export interface CitaAgenda {
   semana: number | null;
   duracionCiclo: number | null;
 }
+
+/** Paciente mínimo para elegir en la agenda (sin datos clínicos; Recepción puede usarlo). */
+export interface PacienteAgenda {
+  id: string;
+  nombre: string;
+  iniciales: string;
+}
+
+/** Duración máxima de una cita, en minutos (misma regla que el back). */
+export const DURACION_MAXIMA_CITA_MIN = 480;
