@@ -1,9 +1,9 @@
 export interface SignosVitalesDto {
-  paSistolica: number;
-  paDiastolica: number;
-  fc: number;
-  spo2: number;
-  borg: number;
+  paSistolica: number | null;
+  paDiastolica: number | null;
+  fc: number | null;
+  spo2: number | null;
+  borg: number | null;
 }
 
 export interface SesionDto {
@@ -16,11 +16,12 @@ export interface SesionDto {
   dosificacion: string;
   signosPre: SignosVitalesDto;
   signosPost: SignosVitalesDto | null;
-  evaBasal: number;
+  evaBasal: number | null;
   evaPost: number | null;
   banderasRojas: string[];
   estado: string;
-  observaciones: string;
-  indicacionesDomicilio: string;
-  ejercicios: { ejercicioId: string; dosisIndicada: string; logrado: string }[];
+  observaciones: string | null;
+  indicacionesDomicilio: string | null;
+  ejercicios: { ejercicioId: string; dosisIndicada: string | null; logrado: string }[];
+  avanzaSemana?: boolean;
 }

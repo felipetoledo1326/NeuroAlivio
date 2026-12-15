@@ -46,6 +46,16 @@ public class SesionesTests
         Assert.Contains(BanderaRoja.PresionAlta, m.Sesiones[0].BanderasRojas);
     }
 
+    [Theory]
+    [InlineData(180, "Completada")]  // el umbral es estricto: 180 no suspende
+    [InlineData(181, "Suspendida")]
+    public async Task Umbral_de_PA_es_estricto(int pas, string esperado)
+    {
+        var m = new Mundo(); var p = m.NuevoPaciente();
+        var r = await Servicio(m).RegistrarAsync(Dto(p, pas: pas));
+        Assert.Equal(esperado, r.Estado);
+    }
+
     [Fact]
     public async Task Avanza_de_semana_solo_si_la_sesion_se_completa()
     {

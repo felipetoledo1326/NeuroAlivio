@@ -58,9 +58,9 @@ export class EvaluadorAlertas {
     const a: string[] = [];
     if (
       (d.paSistolica !== undefined &&
-        d.paSistolica >= this.u(CLAVES_UMBRAL.paSistolicaSuspension)) ||
+        d.paSistolica > this.u(CLAVES_UMBRAL.paSistolicaSuspension)) ||
       (d.paDiastolica !== undefined &&
-        d.paDiastolica >= this.u(CLAVES_UMBRAL.paDiastolicaSuspension))
+        d.paDiastolica > this.u(CLAVES_UMBRAL.paDiastolicaSuspension))
     )
       a.push('Presión arterial sobre el umbral de suspensión');
     if (d.eva !== undefined && d.eva > this.u(CLAVES_UMBRAL.evaMax)) a.push('EVA sobre el máximo');
