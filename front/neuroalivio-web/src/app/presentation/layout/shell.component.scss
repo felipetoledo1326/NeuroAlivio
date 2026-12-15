@@ -14,9 +14,8 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  align-self: stretch;
+  min-height: 100vh;
 }
 .marca {
   display: flex;

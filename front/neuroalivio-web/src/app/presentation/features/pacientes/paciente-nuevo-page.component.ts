@@ -13,10 +13,9 @@ import {
   Sexo,
   TramoCaminata,
 } from '@domain/index';
-import { ButtonComponent } from '../../shared/button.component';
-import { CardComponent } from '../../shared/card.component';
 import { ProgramaBadgeComponent } from '../../shared/programa-badge.component';
 
+type CampoSppb = 'equilibrioPiesJuntos' | 'equilibrioSemitandem' | 'equilibrioTandem' | 'marcha4m' | 'levantarseSilla';
 const MINUTOS: Record<TramoCaminata, number> = { MenosDe10: 0, De10a30: 10, De30a45: 30, MasDe45: 45 };
 const num = (v: unknown): number | null => (v === null || v === '' || v === undefined ? null : Number(v));
 const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.trim() : null);
@@ -24,16 +23,22 @@ const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.
 @Component({
   selector: 'app-paciente-nuevo-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, ButtonComponent, CardComponent, ProgramaBadgeComponent],
+  imports: [ReactiveFormsModule, RouterLink, ProgramaBadgeComponent],
   template: `
-    <section class="na-pagina">
-      <a routerLink="/pacientes" class="volver">← Pacientes</a>
-      <h1>Nuevo paciente</h1>
+    <div class="pagina">
+      <div class="migas">
+        <a routerLink="/pacientes">Pacientes</a><span aria-hidden="true">/</span><span>Nuevo paciente</span>
+      </div>
+      <header class="cab">
+        <h1>Ingreso de paciente</h1>
+        <span class="sub-cab">La evaluación funcional calcula el SPPB y sugiere el programa Vivifrail. Los campos con * son obligatorios.</span>
+      </header>
 
       @if (store.resultado(); as r) {
-        <app-card titulo="Ingreso registrado">
-          <p>
-            SPPB {{ r.sppbTotal }}/12 · Programa
+        <section class="card" style="max-width: 640px">
+          <h2 class="h2">Ingreso registrado</h2>
+          <p class="res-linea">
+            SPPB <strong>{{ r.sppbTotal }}/12</strong> · Programa
             <app-programa-badge [programa]="programaDe(r.programa)" [componenteE]="r.componenteE" />
           </p>
           @if (!r.planId) {
@@ -41,136 +46,287 @@ const txt = (v: string | null | undefined): string | null => (v && v.trim() ? v.
               {{ r.motivo ?? 'El paciente queda en espera: no se creó plan de tratamiento.' }}
             </p>
           }
-          <a [routerLink]="['/pacientes', r.pacienteId]">Ir a la ficha</a>
-        </app-card>
-      } @else {
-        <form [formGroup]="form" (ngSubmit)="enviar()" class="form">
-          <app-card titulo="Datos personales" formGroupName="datos">
-            <div class="rejilla">
-              <label class="na-campo">Nombre completo<input formControlName="nombreCompleto" /></label>
-              <label class="na-campo">RUT<input formControlName="rut" placeholder="12.345.678-5" /></label>
-              <label class="na-campo">Fecha de nacimiento<input type="date" formControlName="fechaNacimiento" /></label>
-              <label class="na-campo">Sexo
-                <select formControlName="sexo">
-                  @for (s of sexos; track s) { <option [value]="s">{{ s }}</option> }
-                </select>
-              </label>
-              <label class="na-campo">Teléfono<input type="tel" formControlName="telefono" /></label>
-              <label class="na-campo">Previsión<input formControlName="prevision" /></label>
-              <label class="na-campo">Cuidador/a<input formControlName="cuidadorNombre" /></label>
-              <label class="na-campo">Teléfono cuidador/a<input type="tel" formControlName="cuidadorTelefono" /></label>
-              <label class="na-campo">Médico tratante<input formControlName="medicoTratante" /></label>
-            </div>
-          </app-card>
-
-          <app-card titulo="Antecedentes" formGroupName="antecedentes">
-            <div class="rejilla">
-              <label class="na-campo ancho">Diagnósticos y comorbilidades
-                <textarea formControlName="diagnosticosComorbilidades" rows="2"></textarea></label>
-              <label class="na-campo ancho">Fármacos<textarea formControlName="farmacos" rows="2"></textarea></label>
-              <label class="check"><input type="checkbox" formControlName="usaHipotensores" /> Usa hipotensores</label>
-              <label class="check"><input type="checkbox" formControlName="usaPsicofarmacos" /> Usa psicofármacos</label>
-              <label class="check"><input type="checkbox" formControlName="usaHipoglucemiantes" /> Usa hipoglucemiantes</label>
-              <label class="na-campo">Ayuda técnica
-                <select formControlName="ayudaTecnica">
-                  @for (a of ayudas; track a) { <option [value]="a">{{ a }}</option> }
-                </select>
-              </label>
-              <label class="na-campo">Caídas último año<input type="number" min="0" formControlName="caidasUltimoAnio" /></label>
-              <label class="na-campo">Camina sin ayuda
-                <select formControlName="caminaSinAyuda">
-                  @for (t of tramos; track t.valor) { <option [value]="t.valor">{{ t.texto }}</option> }
-                </select>
-              </label>
-            </div>
-          </app-card>
-
-          <app-card titulo="Evaluación médica previa" formGroupName="medica">
-            <div class="rejilla">
-              <label class="check"><input type="checkbox" formControlName="dolorToracico" /> Dolor torácico</label>
-              <label class="check"><input type="checkbox" formControlName="sincope" /> Síncope</label>
-              <label class="check"><input type="checkbox" formControlName="perdidaPeso" /> Pérdida de peso</label>
-              <label class="check"><input type="checkbox" formControlName="enfermedadOsteoarticular" /> Enfermedad osteoarticular</label>
-              <label class="check"><input type="checkbox" formControlName="htaNoControlada" /> HTA no controlada</label>
-              <label class="check"><input type="checkbox" formControlName="fracturaReciente" /> Fractura reciente</label>
-              <label class="na-campo ancho">Observaciones<textarea formControlName="observaciones" rows="2"></textarea></label>
-            </div>
-          </app-card>
-
-          <app-card titulo="Evaluación funcional (SPPB)" formGroupName="funcional">
-            <div class="rejilla">
-              <label class="na-campo">Pies juntos (0-1)<input type="number" min="0" max="1" formControlName="equilibrioPiesJuntos" /></label>
-              <label class="na-campo">Semi-tándem (0-1)<input type="number" min="0" max="1" formControlName="equilibrioSemitandem" /></label>
-              <label class="na-campo">Tándem (0-2)<input type="number" min="0" max="2" formControlName="equilibrioTandem" /></label>
-              <label class="na-campo">Marcha 4 m (0-4)<input type="number" min="0" max="4" formControlName="marcha4m" /></label>
-              <label class="na-campo">Levantarse silla (0-4)<input type="number" min="0" max="4" formControlName="levantarseSilla" /></label>
-              <label class="na-campo">Marcha 6 m (seg)<input type="number" step="0.1" min="0" formControlName="marchaSegundos6m" /></label>
-              <label class="na-campo">TUG (seg)<input type="number" step="0.1" min="0" formControlName="tugSegundos" /></label>
-              <label class="na-campo">Sit-to-stand 30 s<input type="number" min="0" formControlName="sitToStand30s" /></label>
-              <label class="na-campo">EVA basal (0-10)<input type="number" min="0" max="10" formControlName="evaBasal" /></label>
-              <label class="na-campo">Zona del dolor<input formControlName="evaZona" /></label>
-              <label class="check"><input type="checkbox" formControlName="demencia" /> Demencia</label>
-            </div>
-            <p class="vista" aria-live="polite">
-              @if (vista(); as v) {
-                SPPB <strong>{{ v.sppb }}/12</strong> · Programa sugerido
-                <app-programa-badge [programa]="v.programa" [componenteE]="v.componenteE && componenteEActivo()" />
-                @if (!programaHabilitado(v.programa)) {
-                  <span class="alerta" role="alert">El programa {{ v.programa }} no está habilitado en la configuración: no se podrá registrar.</span>
-                }
-              } @else {
-                <span class="sec">Completa los componentes para ver el programa sugerido.</span>
-              }
-            </p>
-          </app-card>
-
-          <app-card titulo="Plan de tratamiento" formGroupName="plan">
-            <div class="rejilla">
-              <label class="na-campo">Fecha de inicio<input type="date" formControlName="fechaInicio" /></label>
-              <label class="na-campo">Sesiones por semana<input type="number" min="1" max="5" formControlName="sesionesPorSemana" /></label>
-              <label class="na-campo">Bloque adicional
-                <select formControlName="bloqueAdicional">
-                  <option value="Ninguno">Ninguno</option>
-                  <option value="Isometricos" [disabled]="config.config()?.isometricosHabilitados === false">Isométricos (tendinopatía){{ config.config()?.isometricosHabilitados === false ? ' — deshabilitado' : '' }}</option>
-                  <option value="Otro">Otro</option>
-                </select>
-              </label>
-              <label class="na-campo">Descripción del bloque<input formControlName="bloqueAdicionalDescripcion" /></label>
-              <label class="na-campo ancho">Objetivos (uno por línea)<textarea formControlName="objetivos" rows="3"></textarea></label>
-            </div>
-          </app-card>
-
-          <app-card>
-            <label class="check">
-              <input type="checkbox" formControlName="consentimiento" /> El paciente otorga su consentimiento informado
-            </label>
-            @if (store.errores().length) {
-              <ul class="error" role="alert">
-                @for (m of store.errores(); track $index) { <li>{{ m }}</li> }
-              </ul>
+          <div class="acciones">
+            @if (iniciar && r.planId) {
+              <a class="btn principal" [routerLink]="['/sesiones']" [queryParams]="{ paciente: r.pacienteId }">Iniciar semana 1</a>
             }
-            <div class="acciones">
-              <app-button tipo="submit" [deshabilitado]="store.enviando()">Registrar ingreso</app-button>
+            <a class="btn" [class.principal]="!(iniciar && r.planId)" [routerLink]="['/pacientes', r.pacienteId]">Ir a la ficha</a>
+          </div>
+        </section>
+      } @else {
+        <div class="cuerpo">
+          <form [formGroup]="form" (ngSubmit)="enviar()" class="form">
+            <section class="card" formGroupName="datos" aria-labelledby="d-h">
+              <h2 id="d-h" class="h2">1 · Datos personales</h2>
+              <div class="grid">
+                <label class="fl">Nombre completo *<input class="inp" type="text" formControlName="nombreCompleto" /></label>
+                <label class="fl">RUT *<input class="inp" type="text" formControlName="rut" placeholder="12.345.678-9" /></label>
+                <label class="fl">Fecha de nacimiento *<input class="inp" type="date" formControlName="fechaNacimiento" /></label>
+                <label class="fl">Sexo
+                  <select class="inp" formControlName="sexo">
+                    @for (s of sexos; track s) { <option [value]="s">{{ s }}</option> }
+                  </select>
+                </label>
+                <label class="fl">Teléfono *<input class="inp" type="tel" formControlName="telefono" placeholder="+56 9 …" /></label>
+                <label class="fl">Previsión<input class="inp" type="text" formControlName="prevision" placeholder="FONASA / ISAPRE" /></label>
+                <label class="fl">Cuidador o familiar a cargo<input class="inp" type="text" formControlName="cuidadorNombre" placeholder="Nombre" /></label>
+                <label class="fl">Teléfono cuidador o familiar<input class="inp" type="tel" formControlName="cuidadorTelefono" placeholder="+56 9 …" /></label>
+                <label class="fl">Médico tratante<input class="inp" type="text" formControlName="medicoTratante" placeholder="Dr./Dra." /></label>
+              </div>
+            </section>
+
+            <section class="card" formGroupName="antecedentes" aria-labelledby="a-h">
+              <h2 id="a-h" class="h2">2 · Antecedentes clínicos</h2>
+              <label class="fl">Diagnósticos y comorbilidades *
+                <textarea class="ta" rows="2" formControlName="diagnosticosComorbilidades" placeholder="Ej.: Tendinopatía patelar derecha, HTA, osteoporosis…"></textarea>
+              </label>
+              <label class="fl">Fármacos habituales
+                <textarea class="ta" rows="2" formControlName="farmacos" placeholder="Nombre y dosis"></textarea>
+                <span class="hint">Marca abajo si usa hipotensores o psicofármacos: el sistema lo mostrará como alerta en cada sesión.</span>
+              </label>
+              <div class="chips">
+                <label class="chip"><input type="checkbox" formControlName="usaHipotensores" /><span>Hipotensores</span></label>
+                <label class="chip"><input type="checkbox" formControlName="usaPsicofarmacos" /><span>Psicofármacos</span></label>
+                <label class="chip"><input type="checkbox" formControlName="usaHipoglucemiantes" /><span>Hipoglucemiantes</span></label>
+              </div>
+              <div class="grid">
+                <label class="fl">Ayuda técnica
+                  <select class="inp" formControlName="ayudaTecnica">
+                    @for (a of ayudas; track a.valor) { <option [value]="a.valor">{{ a.texto }}</option> }
+                  </select>
+                </label>
+                <label class="fl">Caídas en el último año
+                  <select class="inp" formControlName="caidasUltimoAnio">
+                    <option [ngValue]="0">Ninguna</option>
+                    <option [ngValue]="1">1 caída</option>
+                    <option [ngValue]="2">2 o más caídas</option>
+                  </select>
+                </label>
+                <label class="fl">Tiempo máximo que camina sin ayuda
+                  <select class="inp" formControlName="caminaSinAyuda">
+                    @for (t of tramos; track t.valor) { <option [value]="t.valor">{{ t.texto }}</option> }
+                  </select>
+                </label>
+              </div>
+            </section>
+
+            <section class="card" formGroupName="medica" aria-labelledby="c-h">
+              <div class="fila-t">
+                <h2 id="c-h" class="h2">3 · Evaluación médica previa</h2>
+                <span class="nota">Marca solo si aplica</span>
+              </div>
+              <span class="hint">Si se marca cualquiera, el programa queda en espera hasta contar con evaluación médica completa.</span>
+              <label class="chk arriba"><input type="checkbox" formControlName="dolorToracico" /><span class="caja"></span><span>Dolor torácico en reposo o durante el ejercicio (últimos 6 meses)</span></label>
+              <label class="chk arriba"><input type="checkbox" formControlName="sincope" /><span class="caja"></span><span>Síncope, pérdida de conocimiento o caída precedida de mareo (últimos 6 meses)</span></label>
+              <label class="chk arriba"><input type="checkbox" formControlName="perdidaPeso" /><span class="caja"></span><span>Pérdida involuntaria de más del 10% del peso (últimos 6 meses)</span></label>
+              <label class="chk arriba"><input type="checkbox" formControlName="enfermedadOsteoarticular" /><span class="caja"></span><span>Enfermedad ósea o articular que pueda empeorar con el ejercicio</span></label>
+              <label class="chk arriba"><input type="checkbox" formControlName="htaNoControlada" /><span class="caja"></span><span>Hipertensión no controlada (> 180/100 mmHg) o hipotensión ortostática no controlada</span></label>
+              <label class="chk arriba"><input type="checkbox" formControlName="fracturaReciente" /><span class="caja"></span><span>Fractura reciente (último mes) u otra contraindicación indicada por su médico</span></label>
+              <label class="fl">Observaciones<textarea class="ta" rows="2" formControlName="observaciones"></textarea></label>
+            </section>
+
+            <section class="card" formGroupName="funcional" aria-labelledby="e-h">
+              <h2 id="e-h" class="h2">4 · Evaluación funcional (SPPB)</h2>
+
+              @for (g of grupos; track g.campo) {
+                <fieldset class="grupo">
+                  <legend>
+                    <span class="g-t">{{ g.titulo }}</span>
+                    <span class="hint">{{ g.ayuda }}</span>
+                  </legend>
+                  <div class="opciones">
+                    @for (o of g.opciones; track o.valor) {
+                      <button type="button" class="op" [attr.aria-pressed]="valorSppb(g.campo) === o.valor" (click)="fijar(g.campo, o.valor)">
+                        <span class="op-t">{{ o.texto }}</span>
+                        <span class="op-p">{{ o.valor === 1 ? '1 punto' : o.valor + ' puntos' }}</span>
+                      </button>
+                    }
+                  </div>
+                </fieldset>
+              }
+
+              <div class="bloque">
+                <span class="g-t">Pruebas complementarias</span>
+                <div class="grid">
+                  <label class="fl">Velocidad de marcha 6 m (seg)<input class="inp" type="number" step="0.1" min="0" formControlName="marchaSegundos6m" placeholder="Ej.: 9.7" />
+                    <span class="hint">El sistema calcula m/s. &lt; 0,8 m/s = riesgo de caídas.</span></label>
+                  <label class="fl">Timed Up and Go (seg)<input class="inp" type="number" step="0.1" min="0" formControlName="tugSegundos" placeholder="Ej.: 23.4" />
+                    <span class="hint">&lt; 10 normal · 10–20 fragilidad · &gt; 20 alto riesgo.</span></label>
+                  <label class="fl">Sit to Stand 30 seg (reps)<input class="inp" type="number" min="0" formControlName="sitToStand30s" placeholder="Ej.: 7" /></label>
+                </div>
+              </div>
+
+              <div class="bloque">
+                <span class="g-t">Riesgo de caídas (marca los que aplican)</span>
+                <div class="chk centro" aria-hidden="true"><span class="caja marcada-morada" [class.on]="riesgo().caidas"></span><span>2 o más caídas en el último año, o 1 que requirió atención médica</span></div>
+                <div class="chk centro" aria-hidden="true"><span class="caja marcada-morada" [class.on]="riesgo().tug"></span><span>Timed Up and Go mayor a 20 segundos</span></div>
+                <div class="chk centro" aria-hidden="true"><span class="caja marcada-morada" [class.on]="riesgo().marcha"></span><span>Velocidad de marcha en 6 m menor a 0,8 m/s</span></div>
+                <label class="chk centro morada"><input type="checkbox" formControlName="demencia" /><span class="caja"></span><span>Diagnóstico de demencia</span></label>
+              </div>
+
+              <div class="grid">
+                <label class="fl">Dolor basal (EVA 0–10)<input class="inp" type="number" min="0" max="10" formControlName="evaBasal" placeholder="Ej.: 6" /></label>
+                <label class="fl">Zona del dolor<input class="inp" type="text" formControlName="evaZona" placeholder="Ej.: tendón rotuliano derecho" /></label>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="p-h">
+              <h2 id="p-h" class="h2">5 · Plan y consentimiento</h2>
+              <div class="contenido-plan" formGroupName="plan">
+              <div class="grid">
+                <label class="fl">Fecha de inicio<input class="inp" type="date" formControlName="fechaInicio" /></label>
+                <label class="fl">Sesiones supervisadas por semana
+                  <select class="inp" formControlName="sesionesPorSemana">
+                    @for (n of sesionesOpc; track n) { <option [ngValue]="n">{{ n }}</option> }
+                  </select>
+                </label>
+                <label class="fl">Bloque adicional
+                  <select class="inp" formControlName="bloqueAdicional">
+                    <option value="Ninguno">Ninguno</option>
+                    <option value="Isometricos" [disabled]="config.config()?.isometricosHabilitados === false">Isométricos para tendinopatía{{ config.config()?.isometricosHabilitados === false ? ' — deshabilitado' : '' }}</option>
+                    <option value="Otro">Otro (describir)</option>
+                  </select>
+                </label>
+                @if (valores().plan?.bloqueAdicional === 'Otro') {
+                  <label class="fl">Descripción del bloque<input class="inp" type="text" formControlName="bloqueAdicionalDescripcion" /></label>
+                }
+              </div>
+              <label class="fl">Objetivos del tratamiento (uno por línea)
+                <textarea class="ta" rows="2" formControlName="objetivos" placeholder="Ej.: levantarse de la silla sin apoyo, caminar 20 min sin pausa…"></textarea>
+              </label>
+              </div>
+              <label class="chk arriba grande">
+                <input type="checkbox" formControlName="consentimiento" /><span class="caja"></span>
+                <span>El paciente (o su cuidador) fue informado del programa, sus riesgos y los criterios de detención, y acepta iniciar la atención kinésica.</span>
+              </label>
+              @if (store.errores().length) {
+                <ul class="error" role="alert">
+                  @for (m of store.errores(); track $index) { <li>{{ m }}</li> }
+                </ul>
+              }
+            </section>
+
+            <div class="pie">
+              <a class="btn alto" routerLink="/panel">Cancelar</a>
+              <button type="submit" class="btn alto contorno" [disabled]="store.enviando()" (click)="iniciar = false">Guardar y ver ficha</button>
+              <button type="submit" class="btn alto principal" [disabled]="store.enviando()" (click)="iniciar = true">Guardar e iniciar semana 1</button>
             </div>
-          </app-card>
-        </form>
+          </form>
+
+          <aside class="lateral" aria-labelledby="res-h">
+            <section class="card">
+              <h2 id="res-h" class="h2">Resultado automático</h2>
+              @if (vista(); as v) {
+                <div class="total"><span class="total-n">{{ v.sppb }}</span><span class="total-s">/ 12 pts SPPB</span></div>
+                <div class="linea"><span>Equilibrio</span><strong>{{ v.equilibrio }} / 4</strong></div>
+                <div class="linea"><span>Marcha 4 m</span><strong>{{ v.marcha }} / 4</strong></div>
+                <div class="linea"><span>Levantarse de la silla</span><strong>{{ v.silla }} / 4</strong></div>
+                <div class="prog-bloque">
+                  <span class="sub">Programa sugerido</span>
+                  <div class="prog-fila">
+                    <span class="pill" [style.background]="'var(--na-prog-' + letraProg(v.programa) + '-bg)'" [style.color]="'var(--na-prog-' + letraProg(v.programa) + '-fg)'">{{ v.programa }}</span>
+                    @if (v.componenteE && componenteEActivo()) {
+                      <span class="pill" style="background: #efe6f5; color: #5b3577">+ E</span>
+                    }
+                  </div>
+                  <span class="prog-n">{{ descripcion(v.programa).nombre }}</span>
+                  <span class="hint">{{ descripcion(v.programa).detalle }}</span>
+                  @if (v.componenteE && componenteEActivo()) {
+                    <span class="hint" style="color: #5b3577">Riesgo de caídas: se agrega el refuerzo E (equilibrio supervisado, revisión de fármacos, nutrición y medidas ambientales).</span>
+                  }
+                  @if (!programaHabilitado(v.programa)) {
+                    <span class="alerta" role="alert">El programa {{ v.programa }} no está habilitado en la configuración: no se podrá registrar.</span>
+                  }
+                </div>
+                <span class="hint pie-nota">La kinesióloga puede cambiar el programa sugerido. Se reevalúa el SPPB al final de cada ciclo.</span>
+              } @else {
+                <span class="hint">Completa los componentes para ver el programa sugerido.</span>
+              }
+            </section>
+          </aside>
+        </div>
       }
-    </section>
+    </div>
   `,
   styles: `
-    .volver { color: var(--na-verde); text-decoration: none; }
-    .form { display: grid; gap: 16px; margin-top: 12px; }
-    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 4px 16px; margin-top: 8px; }
-    .ancho { grid-column: 1 / -1; }
-    .na-campo select, .na-campo textarea { padding: 8px 12px; border: 1px solid var(--na-borde-fuerte); border-radius: var(--na-radio); background: var(--na-superficie); }
-    .check { display: flex; align-items: center; gap: 8px; min-height: var(--na-control-alto); }
-    .check input { min-height: 0; width: 20px; height: 20px; }
-    .vista { margin: 12px 0 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .sec { color: var(--na-texto-sec); }
-    .error { background: var(--na-error-bg); color: var(--na-error-fg); padding: 8px 12px 8px 28px; border-radius: var(--na-radio); }
-    .aviso { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 8px 12px; border-radius: var(--na-radio); }
-    .alerta { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 4px 12px; border-radius: var(--na-radio); }
-    .acciones { margin-top: 12px; }
+    :host { display: block; box-sizing: border-box; padding: 32px clamp(16px, 3vw, 40px); }
+    .pagina { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .migas { font-size: 13px; color: #56635f; display: flex; gap: 6px; }
+    .migas a { font-weight: 500; }
+    .cab { display: flex; flex-direction: column; gap: 4px; }
+    h1 { margin: 0; font-family: var(--na-fuente-titulo); font-size: 26px; }
+    .sub-cab { font-size: 14px; color: #56635f; }
+    .cuerpo { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+    .form { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    .lateral { flex: 1 1 280px; min-width: 0; position: sticky; top: 20px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #fff; border: 1px solid #e1e6e4; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .h2 { margin: 0; font-family: var(--na-fuente-titulo); font-size: 17px; }
+    .fl { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+    .inp { min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 12px; border: 1px solid #d3dad7; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 400; color: #17211f; background: #fff; }
+    .ta { min-height: 0; padding: 12px; border: 1px solid #d3dad7; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 400; resize: vertical; color: #17211f; }
+    .inp::placeholder, .ta::placeholder { color: #8a9692; }
+    .inp[type=number] { appearance: textfield; -moz-appearance: textfield; }
+    .inp[type=number]::-webkit-outer-spin-button, .inp[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .contenido-plan { display: contents; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .hint { font-size: 12px; color: #56635f; font-weight: 400; line-height: 1.4; }
+    .sub { font-size: 12px; font-weight: 600; color: #56635f; text-transform: uppercase; letter-spacing: .05em; }
+    .fila-t { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .nota { font-size: 12px; color: #56635f; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { position: relative; display: inline-flex; }
+    .chip input { position: absolute; opacity: 0; min-height: 0; width: 0; height: 0; }
+    .chip span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #d3dad7; background: #fff; color: #17211f; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .chip input:checked + span { border-color: #e0a266; background: #fdf0e1; color: #8a3b05; }
+    .chip input:checked + span::before { content: '✓ '; white-space: pre; }
+    .chip input:focus-visible + span { outline: 3px solid var(--na-verde); outline-offset: 2px; }
+
+    .chk { position: relative; display: flex; gap: 12px; min-height: 40px; font-size: 14px; color: #17211f; cursor: pointer; }
+    .chk.arriba { align-items: flex-start; line-height: 1.45; }
+    .chk.centro { align-items: center; }
+    .chk.grande { min-height: 44px; }
+    .chk input { position: absolute; opacity: 0; min-height: 0; width: 0; height: 0; }
+    .caja { width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1.5px solid #aeb8b4; color: #fff; font-size: 13px; font-weight: 700; box-sizing: border-box; }
+    .chk input:checked + .caja, .caja.on { background: #0f6b63; border-color: #0f6b63; }
+    .chk input:checked + .caja::after, .caja.on::after { content: '✓'; }
+    .chk.morada input:checked + .caja, .caja.marcada-morada.on { background: #7a4e9a; border-color: #7a4e9a; }
+    .chk input:focus-visible + .caja { outline: 3px solid var(--na-verde); outline-offset: 2px; }
+
+    .grupo { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .grupo legend { padding: 0; margin-bottom: 8px; display: flex; flex-direction: column; gap: 2px; }
+    .g-t { font-size: 14px; font-weight: 600; }
+    .opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+    .op { min-height: 44px; padding: 6px 12px; border-radius: 10px; border: 1px solid #d3dad7; background: #fff; color: #17211f; font: inherit; font-size: 13px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+    .op[aria-pressed=true] { border-color: #0f6b63; background: #e3f1ef; color: #0a4f49; }
+    .op-t { font-weight: 600; }
+    .op-p { font-size: 11px; opacity: .8; }
+    .bloque { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid #edf1ef; }
+
+    .pie { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+    .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #d3dad7; background: #fff; color: #17211f; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn.alto { min-height: 48px; padding: 0 18px; }
+    .btn.contorno { border-color: #0f6b63; color: #0a4f49; }
+    .btn.principal { background: #0f6b63; border-color: #0f6b63; color: #fff; }
+    .btn.alto.principal { padding: 0 22px; }
+    .btn:disabled { opacity: .6; cursor: default; }
+    .acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+    .res-linea { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; }
+
+    .total { display: flex; align-items: baseline; gap: 8px; }
+    .total-n { font-family: var(--na-fuente-titulo); font-size: 40px; font-weight: 700; }
+    .total-s { font-size: 14px; color: #56635f; }
+    .linea { display: flex; justify-content: space-between; font-size: 13px; }
+    .linea span { color: #56635f; }
+    .linea strong { font-weight: 600; }
+    .prog-bloque { border-top: 1px solid #edf1ef; padding-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .prog-fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill { padding: 6px 14px; border-radius: 999px; font-size: 18px; font-weight: 700; }
+    .prog-n { font-size: 14px; font-weight: 600; }
+    .pie-nota { border-top: 1px solid #edf1ef; padding-top: 12px; }
+
+    .error { background: var(--na-error-bg); color: var(--na-error-fg); padding: 8px 12px 8px 28px; border-radius: 10px; margin: 0; }
+    .aviso, .alerta { background: var(--na-alerta-bg); color: var(--na-alerta-fg); padding: 8px 12px; border-radius: 10px; margin: 0; font-size: 13px; }
   `,
 })
 export class PacienteNuevoPageComponent implements OnInit {
@@ -179,7 +335,40 @@ export class PacienteNuevoPageComponent implements OnInit {
   private readonly fb = inject(FormBuilder).nonNullable;
 
   protected readonly sexos = Object.values(Sexo);
-  protected readonly ayudas = Object.values(AyudaTecnica);
+  protected readonly ayudas: { valor: string; texto: string }[] = [
+    { valor: AyudaTecnica.Ninguna, texto: 'No usa' },
+    { valor: AyudaTecnica.Baston, texto: 'Bastón' },
+    { valor: AyudaTecnica.Andador, texto: 'Andador' },
+    { valor: AyudaTecnica.SillaRuedas, texto: 'Silla de ruedas' },
+  ];
+  protected readonly sesionesOpc = [1, 2, 3, 4, 5];
+  /** true cuando el usuario pulsó «Guardar e iniciar semana 1». */
+  protected iniciar = false;
+
+  protected readonly grupos: {
+    campo: CampoSppb;
+    titulo: string;
+    ayuda: string;
+    opciones: { valor: number; texto: string }[];
+  }[] = [
+    { campo: 'equilibrioPiesJuntos', titulo: 'Equilibrio · pies juntos', ayuda: 'Pies uno al lado del otro durante 10 segundos. Si puntúa 0, pasa directo a marcha.',
+      opciones: [{ valor: 1, texto: 'Logra 10 s' }, { valor: 0, texto: 'Menos de 10 s' }] },
+    { campo: 'equilibrioSemitandem', titulo: 'Equilibrio · semi-tándem', ayuda: 'Talón de un pie a la altura del dedo gordo del otro, 10 segundos.',
+      opciones: [{ valor: 1, texto: 'Logra 10 s' }, { valor: 0, texto: 'Menos de 10 s' }] },
+    { campo: 'equilibrioTandem', titulo: 'Equilibrio · tándem', ayuda: 'Talón en contacto con la punta del otro pie.',
+      opciones: [{ valor: 2, texto: '10 s' }, { valor: 1, texto: '3 a 9 s' }, { valor: 0, texto: 'Menos de 3 s' }] },
+    { campo: 'marcha4m', titulo: 'Velocidad de marcha 4 m', ayuda: 'Paso habitual, mejor de dos intentos.',
+      opciones: [{ valor: 4, texto: '< 4,82 s' }, { valor: 3, texto: '4,82 – 6,20 s' }, { valor: 2, texto: '6,21 – 8,70 s' }, { valor: 1, texto: '> 8,70 s' }, { valor: 0, texto: 'Incapaz' }] },
+    { campo: 'levantarseSilla', titulo: 'Levantarse de la silla · 5 repeticiones', ayuda: 'Brazos cruzados, lo más rápido posible.',
+      opciones: [{ valor: 4, texto: '< 11,19 s' }, { valor: 3, texto: '11,20 – 13,69 s' }, { valor: 2, texto: '13,70 – 16,69 s' }, { valor: 1, texto: '16,70 – 59 s' }, { valor: 0, texto: '> 60 s o incapaz' }] },
+  ];
+
+  private static readonly DESCRIPCION: Record<string, { nombre: string; detalle: string }> = {
+    A: { nombre: 'Limitación severa (discapacidad)', detalle: 'Marcha muy limitada o dependiente. Fuerza, equilibrio, flexibilidad y movilidad.' },
+    B: { nombre: 'Limitación moderada (frágil)', detalle: 'Marcha con dificultad o ayuda. Fuerza, caminata fraccionada, equilibrio y flexibilidad.' },
+    C: { nombre: 'Limitación leve (prefrágil)', detalle: 'Marcha autónoma con limitación leve. Fuerza, caminata, equilibrio y flexibilidad.' },
+    D: { nombre: 'Sin limitación (robusto)', detalle: 'Marcha autónoma sin limitación. Fuerza, caminata, equilibrio y flexibilidad.' },
+  };
   protected readonly tramos: { valor: TramoCaminata; texto: string }[] = [
     { valor: 'MenosDe10', texto: 'Menos de 10 min' },
     { valor: 'De10a30', texto: '10 a 30 min' },
@@ -213,7 +402,7 @@ export class PacienteNuevoPageComponent implements OnInit {
     consentimiento: false,
   });
 
-  private readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  protected readonly valores = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
 
   /** Vista previa con las mismas reglas de dominio que aplica el back. */
   protected readonly vista = computed(() => {
@@ -233,10 +422,25 @@ export class PacienteNuevoPageComponent implements OnInit {
         velocidadMarchaMs: vm && vm > 0 ? CalculoSppb.velocidadMarcha6m(vm) : Number.POSITIVE_INFINITY,
         demencia: !!f.demencia,
       });
-      return { sppb, programa: r.programa, componenteE: r.componenteE };
+      return {
+        sppb, programa: r.programa, componenteE: r.componenteE,
+        equilibrio: Number(f.equilibrioPiesJuntos) + Number(f.equilibrioSemitandem) + Number(f.equilibrioTandem),
+        marcha: Number(f.marcha4m), silla: Number(f.levantarseSilla),
+      };
     } catch {
       return null;
     }
+  });
+
+  /** Factores de riesgo de caídas derivados de los datos cargados (solo lectura). */
+  protected readonly riesgo = computed(() => {
+    const v = this.valores();
+    const vm = num(v.funcional?.marchaSegundos6m);
+    return {
+      caidas: (Number(v.antecedentes?.caidasUltimoAnio) || 0) >= 2,
+      tug: (num(v.funcional?.tugSegundos) ?? 0) > 20,
+      marcha: !!vm && vm > 0 && CalculoSppb.velocidadMarcha6m(vm) < 0.8,
+    };
   });
 
   constructor() {
@@ -249,6 +453,22 @@ export class PacienteNuevoPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.reiniciar();
+  }
+
+  protected valorSppb(campo: CampoSppb): number {
+    return Number(this.valores().funcional?.[campo]);
+  }
+
+  protected fijar(campo: CampoSppb, valor: number): void {
+    this.form.controls.funcional.controls[campo].setValue(valor);
+  }
+
+  protected letraProg(p: string): string {
+    return p.charAt(0).toLowerCase();
+  }
+
+  protected descripcion(p: string): { nombre: string; detalle: string } {
+    return PacienteNuevoPageComponent.DESCRIPCION[p.charAt(0)] ?? { nombre: '', detalle: '' };
   }
 
   protected programaHabilitado(p: ProgramaVivifrail): boolean {
